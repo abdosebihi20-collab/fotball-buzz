@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101827">
+  <meta name="description" content="لعبة تحدي أسئلة كرة القدم بين لاعبين عبر الإنترنت">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="icon-192.png">
+  <title>Football Buzz | تحدي كرة القدم</title>
+  <style>
+    :root{color-scheme:dark;--bg:#0d1422;--panel:#172235;--panel2:#202e45;--text:#f5f7fb;--muted:#aab7ca;--accent:#27c786;--accent2:#168f62;--danger:#ff6978;--line:#34445d}
+    *{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at top,#1b2e49 0,#0d1422 55%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--text);min-height:100vh}
+    .wrap{max-width:680px;margin:auto;padding:22px 16px 46px}.top{text-align:center;padding:16px 4px 22px}.ball{font-size:42px}.top h1{font-size:27px;margin:4px 0}.top p{color:var(--muted);margin:4px 0}
+    .card{background:rgba(23,34,53,.96);border:1px solid var(--line);border-radius:20px;padding:18px;margin:12px 0;box-shadow:0 12px 30px #0003}.hidden{display:none!important}
+    label{display:block;color:var(--muted);font-size:14px;margin:0 0 7px}input{width:100%;padding:14px;border:1px solid var(--line);background:#0e192a;color:var(--text);border-radius:12px;font:inherit;outline:none}input:focus{border-color:var(--accent)}
+    .row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:135px}button{border:0;border-radius:12px;padding:13px 16px;font:700 15px system-ui;cursor:pointer;color:#07150f;background:var(--accent);transition:transform .08s,opacity .15s}button:active{transform:scale(.98)}button:disabled{opacity:.38;cursor:not-allowed}.secondary{background:var(--panel2);color:var(--text);border:1px solid var(--line)}.danger{background:#612c3a;color:white}.small{font-size:13px;color:var(--muted);line-height:1.7}
+    .status{padding:11px 13px;background:#0e192a;border:1px solid var(--line);border-radius:12px;color:var(--muted);margin:10px 0}.status.good{border-color:#257c5d;color:#93f0c4}.status.bad{border-color:#874351;color:#ffb2ba}
+    .room-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.code{font-size:25px;letter-spacing:4px;font-weight:800;color:#8cf0c2;direction:ltr}.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.player{padding:12px;border:1px solid var(--line);border-radius:13px;background:#101b2c}.player b{display:block}.player span{font-size:13px;color:var(--muted)}.score{font-size:23px;color:#8cf0c2;font-weight:800}
+    .question{font-size:21px;font-weight:800;line-height:1.55;margin:16px 0}.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.option{background:var(--panel2);border:1px solid var(--line);color:var(--text);text-align:right}.buzz{width:100%;padding:20px;font-size:22px;border-radius:16px;background:linear-gradient(135deg,#34e69a,#13a96e);margin:12px 0}.answer-note{font-weight:700;margin:12px 0}.foot{text-align:center;color:var(--muted);font-size:12px;padding-top:14px}
+    @media(max-width:420px){.options{grid-template-columns:1fr}.wrap{padding:12px}.card{padding:15px}}
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="top"><div class="ball">⚽</div><h1>Football Buzz</h1><p>شكون يسبق يضغط ويجاوب صح؟</p></header>
+    <section class="card" id="setup">
+      <label for="playerName">اسم اللاعب</label><input id="playerName" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname">
+      <div style="height:14px"></div>
+      <div class="row"><button id="createBtn">إنشاء غرفة</button><div><input id="roomInput" maxlength="6" placeholder="رمز الغرفة" autocapitalize="characters" style="text-transform:uppercase"></div><button class="secondary" id="joinBtn">دخول للغرفة</button></div>
+      <div id="setupMsg" class="status" aria-live="polite">جاري الاتصال بـ Firebase…</div>
+      <p class="small">أنشئ غرفة وابعث الرمز لصاحبك. اللعبة تقبل لاعبين فقط في كل غرفة.</p>
+    </section>
+    <section class="card hidden" id="game">
+      <div class="room-head"><div><div class="small">رمز الغرفة</div><div class="code" id="roomCode">------</div></div><button class="secondary" id="copyBtn">نسخ الرمز</button></div>
+      <div class="status" id="gameStatus" aria-live="polite">في انتظار اللاعب الثاني…</div>
+      <div class="players" id="players"></div>
+      <div class="small" id="roundLabel">السؤال 1</div>
+      <div class="question" id="questionText">في انتظار بداية اللعب…</div>
+      <button class="buzz" id="buzzBtn" disabled>⚡ اضغط أولاً (BUZZ)</button>
+      <div class="options hidden" id="options"></div>
+      <div class="answer-note" id="answerNote" aria-live="polite"></div>
+      <button class="hidden" id="nextBtn">السؤال التالي</button>
+      <button class="secondary" id="leaveBtn" style="width:100%;margin-top:10px">الخروج من الغرفة</button>
+    </section>
+    <footer class="foot">نسخة تجريبية — يلزم اتصال إنترنت على الهاتفين.</footer>
+  </main>
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+  import { getDatabase, ref, get, set, onValue, runTransaction, remove, push } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+  import { firebaseConfig } from "./firebase-config.js";
+
+  const $ = (id) => document.getElementById(id);
+  const questions = [
+    {q:"من فاز بكأس العالم 2022؟",a:["فرنسا","الأرجنتين","كرواتيا","البرازيل"],c:1},
+    {q:"كم لاعباً يوجد في فريق كرة القدم داخل الملعب؟",a:["9","10","11","12"],c:2},
+    {q:"ما هو النادي المعروف بلقب الملكي؟",a:["ريال مدريد","برشلونة","ميلان","ليفربول"],c:0},
+    {q:"من يُلقّب بالبرغوث؟",a:["كريستيانو رونالدو","ليونيل ميسي","نيمار","محمد صلاح"],c:1},
+    {q:"ما لون البطاقة التي تعني الطرد؟",a:["الصفراء","الخضراء","الحمراء","الزرقاء"],c:2},
+    {q:"كم مدة الشوط الواحد في المباراة العادية؟",a:["35 دقيقة","40 دقيقة","45 دقيقة","50 دقيقة"],c:2},
+    {q:"أي منتخب فاز بكأس العالم 2018؟",a:["ألمانيا","فرنسا","الأرجنتين","إسبانيا"],c:1},
+    {q:"ما اسم ملعب برشلونة؟",a:["سانتياغو برنابيو","أنفيلد","كامب نو","سان سيرو"],c:2},
+    {q:"أي لاعب جزائري لُقّب بمحرز؟",a:["رياض محرز","إسلام سليماني","يوسف بلايلي","عيسى ماندي"],c:0},
+    {q:"كم نقطة يحصل عليها الفريق عند الفوز في الدوري؟",a:["نقطة","نقطتان","3 نقاط","4 نقاط"],c:2}
+  ];
+
+  let app, auth, db, uid=null, currentCode=null, currentRoom=null, unsubscribe=null, hostActionsUnsubscribe=null, myName="لاعب", busy=false, actionQueue=Promise.resolve();
+  const processedActions = new Set();
+  const msg=(t,kind="")=>{const el=$("setupMsg");el.textContent=t;el.className="status "+kind;};
+  const gameMsg=(t,kind="")=>{const el=$("gameStatus");el.textContent=t;el.className="status "+kind;};
+  const cleanName=(s)=>String(s||"").trim().slice(0,18)||"لاعب";
+  const roomRef=(code)=>ref(db,`rooms/${code}`);
+  const playerCount=(players)=>Object.keys(players||{}).length;
+  const randomCode=()=>Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
+  function checkConfig(){
+    if(!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.databaseURL || firebaseConfig.databaseURL.includes("ADD_REALTIME")) throw new Error("أضف رابط Realtime Database في firebase-config.js أولاً.");
+  }
+  function render(room){
+    currentRoom=room;
+    const players=room.players||{}; const entries=Object.entries(players);
+    $("players").innerHTML="";
+    for(let i=0;i<2;i++){
+      const p=entries[i]; const div=document.createElement("div"); div.className="player";
+      const name=document.createElement("b"); name.textContent=p?p[1].name:"في انتظار لاعب…";
+      const score=document.createElement("div"); score.className="score"; score.textContent=p?String(p[1].score||0):"—";
+      const role=document.createElement("span"); role.textContent=p&&p[0]===room.hostUid?"منشئ الغرفة":(p?"لاعب":"") ;
+      div.append(name,score,role); $("players").append(div);
+    }
+    const idx=Number(room.questionIndex||0); const q=questions[idx%questions.length]; const round=room.round||{};
+    $("roundLabel").textContent=`السؤال ${idx+1}`; $("questionText").textContent=q.q;
+    const full=entries.length>=2; const buzzed=round.buzzedBy||null; const allowed=full&&round.state!=="resolved"&&!buzzed&&round.blockedUid!==uid;
+    $("buzzBtn").disabled=!allowed;
+    $("buzzBtn").textContent=allowed?"⚡ اضغط أولاً (BUZZ)":(buzzed?`اللاعب ${players[buzzed]?.name||"المنافس"} يجاوب…`:(!full?"في انتظار اللاعب الثاني…":"انتظر دورك"));
+    const opts=$("options"); opts.innerHTML=""; opts.classList.toggle("hidden",!(buzzed===uid&&round.state!=="resolved"));
+    if(buzzed===uid&&round.state!=="resolved") q.a.forEach((answer,n)=>{const b=document.createElement("button");b.className="option";b.textContent=answer;b.onclick=()=>submitAnswer(n);opts.append(b);});
+    $("answerNote").textContent="";
+    if(round.lastResult===false) $("answerNote").textContent=`إجابة خاطئة من ${players[round.lastAnswerBy]?.name||"لاعب"}، الدور الآن للمنافس.`;
+    if(round.state==="resolved"){
+      $("answerNote").textContent=round.lastResult===true?`إجابة صحيحة! الفائز: ${players[round.answeredBy]?.name||"لاعب"}`:`انتهت المحاولتان. الجواب الصحيح: ${q.a[q.c]}`;
+    }
+    $("nextBtn").classList.toggle("hidden",!(round.state==="resolved"&&room.hostUid===uid));
+    if(!full) gameMsg("ابعث الرمز لصاحبك وانتظر دخوله.");
+    else if(buzzed) gameMsg(`${players[buzzed]?.name||"لاعب"} ضغط BUZZ. عنده حق الإجابة الآن.`);
+    else if(round.state==="resolved") gameMsg("انتهى السؤال. منشئ الغرفة يقدر يمر للسؤال التالي.");
+    else gameMsg(round.blockedUid?"المنافس عنده فرصة الضغط الآن.":"السؤال مفتوح — أسرع واحد يضغط يجاوب!");
+  }
+  async function enterRoom(code){
+    if(!uid) throw new Error("مازال تسجيل الدخول ما كملش.");
+    currentCode=code; localStorage.setItem("fb_room",code); $("roomCode").textContent=code;
+    $("setup").classList.add("hidden"); $("game").classList.remove("hidden");
+    if(unsubscribe) unsubscribe();
+    unsubscribe=onValue(roomRef(code),(snap)=>{
+      if(!snap.exists()){gameMsg("الغرفة لم تعد موجودة.","bad");return;}
+      const room=snap.val(); render(room);
+      if(room.hostUid===uid) startHostActionListener();
+      else if(hostActionsUnsubscribe){hostActionsUnsubscribe();hostActionsUnsubscribe=null;}
+    },(e)=>gameMsg("تعذر قراءة الغرفة: "+e.message,"bad"));
+  }
+  function startHostActionListener(){
+    if(hostActionsUnsubscribe || !currentCode) return;
+    const actionsRef=ref(db,`rooms/${currentCode}/actions`);
+    hostActionsUnsubscribe=onValue(actionsRef,(snap)=>{
+      const all=snap.val()||{}; const pending=[];
+      for(const [actor,items] of Object.entries(all)) for(const [id,action] of Object.entries(items||{})){
+        const key=`${actor}/${id}`;
+        if(!processedActions.has(key)) pending.push({actor,id,action,key});
+      }
+      pending.sort((a,b)=>a.id.localeCompare(b.id));
+      for(const item of pending){
+        processedActions.add(item.key);
+        actionQueue=actionQueue.then(()=>processHostAction(item.actor,item.id,item.action)).catch(e=>gameMsg("تعذر معالجة طلب لاعب: "+e.message,"bad"));
+      }
+    },e=>gameMsg("تعذر استقبال طلبات اللاعبين: "+e.message,"bad"));
+  }
+  async function processHostAction(actor,id,action){
+    if(!currentCode || !uid) return;
+    const actionRef=ref(db,`rooms/${currentCode}/actions/${actor}/${id}`);
+    try{
+      const snap=await get(roomRef(currentCode)); if(!snap.exists()) return;
+      const room=snap.val();
+      if(room.hostUid!==uid || !room.players?.[actor] || Number(action?.questionIndex)!==Number(room.questionIndex||0)) return;
+      const round=room.round||{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null};
+      const roundRef=ref(db,`rooms/${currentCode}/round`);
+      if(action.type==="buzz"){
+        if(Object.keys(room.players||{}).length<2 || round.state==="resolved" || round.buzzedBy || round.blockedUid===actor) return;
+        await set(roundRef,{...round,buzzedBy:actor});
+      }else if(action.type==="answer"){
+        if(round.state==="resolved" || round.buzzedBy!==actor || !Number.isInteger(action.choice) || action.choice<0 || action.choice>3) return;
+        const q=questions[Number(room.questionIndex||0)%questions.length];
+        const correct=action.choice===q.c; const attempts=(Number(round.attempts)||0)+1;
+        const next={...round,attempts,lastAnswerBy:actor,lastResult:correct,buzzedBy:null};
+        if(correct){next.state="resolved";next.answeredBy=actor;}
+        else{next.blockedUid=actor;if(attempts>=2) next.state="resolved";}
+        await set(roundRef,next);
+        if(correct){
+          const playerRef=ref(db,`rooms/${currentCode}/players/${actor}`);
+          await runTransaction(playerRef,p=>{if(!p)return p;p.score=(Number(p.score)||0)+1;return p;});
+        }
+      }
+    }finally{
+      try{await remove(actionRef);}catch(e){/* The action may already have been removed. */}
+    }
+  }
+  async function sendPlayerAction(action){
+    if(!currentCode || !uid || !currentRoom) return;
+    const actionsRef=ref(db,`rooms/${currentCode}/actions/${uid}`);
+    await set(push(actionsRef),{...action,questionIndex:Number(currentRoom.questionIndex||0)});
+  }
+  async function createRoom(){
+    if(busy)return; busy=true; $("createBtn").disabled=true;
+    try{
+      myName=cleanName($("playerName").value); let code, exists=true;
+      for(let i=0;i<8&&exists;i++){code=randomCode();const s=await get(ref(db,`rooms/${code}/players`));exists=s.exists();}
+      if(exists)throw new Error("تعذر إنشاء رمز جديد. أعد المحاولة.");
+      await set(ref(db,`rooms/${code}/hostUid`),uid);
+      await set(ref(db,`rooms/${code}/createdAt`),Date.now());
+      await set(ref(db,`rooms/${code}/players/${uid}`),{name:myName,score:0});
+      await set(ref(db,`rooms/${code}/status`),"playing");
+      await set(ref(db,`rooms/${code}/questionIndex`),0);
+      await set(ref(db,`rooms/${code}/round`),{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null});
+      await enterRoom(code);
+    }catch(e){msg(e.message||"حدث خطأ أثناء إنشاء الغرفة.","bad");}
+    finally{busy=false;$("createBtn").disabled=false;}
+  }
+  async function joinRoom(){
+    if(busy)return; busy=true; $("joinBtn").disabled=true;
+    try{
+      myName=cleanName($("playerName").value);const code=$("roomInput").value.trim().toUpperCase();
+      if(!/^[A-Z2-9]{6}$/.test(code))throw new Error("اكتب رمزاً صحيحاً من 6 أحرف وأرقام.");
+      const s=await get(ref(db,`rooms/${code}/players`));if(!s.exists())throw new Error("الغرفة غير موجودة. تحقق من الرمز.");
+      const players=s.val()||{};
+      if(!players[uid]&&playerCount(players)>=2)throw new Error("الغرفة ممتلئة، فيها لاعبان بالفعل.");
+      if(!players[uid])await set(ref(db,`rooms/${code}/players/${uid}`),{name:myName,score:0});
+      await enterRoom(code);
+    }catch(e){msg(e.message||"تعذر دخول الغرفة.","bad");}
+    finally{busy=false;$("joinBtn").disabled=false;}
+  }
+  async function buzz(){
+    if(!currentCode||!currentRoom)return;
+    try{await sendPlayerAction({type:"buzz"});gameMsg("تم إرسال طلب BUZZ…");}
+    catch(e){gameMsg("تعذر إرسال طلب BUZZ: "+e.message,"bad");}
+  }
+  async function submitAnswer(choice){
+    if(!currentCode||!currentRoom)return;
+    try{await sendPlayerAction({type:"answer",choice});gameMsg("تم إرسال إجابتك…");}
+    catch(e){gameMsg("تعذر إرسال الإجابة: "+e.message,"bad");}
+  }
+  async function nextQuestion(){
+    if(!currentRoom||currentRoom.hostUid!==uid||currentRoom.round?.state!=="resolved")return;
+    await set(ref(db,`rooms/${currentCode}/round`),{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null});
+    await set(ref(db,`rooms/${currentCode}/questionIndex`),(Number(currentRoom.questionIndex||0)+1)%questions.length);
+  }
+  async function leave(){try{if(currentCode&&uid)await remove(ref(db,`rooms/${currentCode}/players/${uid}`));}catch(e){gameMsg("لم يتم حذف اللاعب من الغرفة: "+e.message,"bad");}if(hostActionsUnsubscribe)hostActionsUnsubscribe();hostActionsUnsubscribe=null;if(unsubscribe)unsubscribe();unsubscribe=null;currentCode=null;currentRoom=null;processedActions.clear();localStorage.removeItem("fb_room");$("game").classList.add("hidden");$("setup").classList.remove("hidden");msg("خرجت من الغرفة. تقدر تنشئ غرفة جديدة أو تدخل رمزاً آخر.","good");}
+  $("createBtn").onclick=createRoom;$("joinBtn").onclick=joinRoom;$("buzzBtn").onclick=buzz;$("nextBtn").onclick=nextQuestion;$("leaveBtn").onclick=leave;
+  $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(currentCode);gameMsg("تم نسخ رمز الغرفة.","good");}catch{gameMsg("انسخ الرمز يدوياً: "+currentCode);}};
+  $("roomInput").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z2-9]/g,"").slice(0,6));
+  try{
+    checkConfig();app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
+    signInAnonymously(auth).catch(e=>msg("فشل تسجيل الدخول: "+e.message,"bad"));
+    onAuthStateChanged(auth,async(user)=>{if(!user)return;uid=user.uid;msg("اتصال Firebase جاهز. أنشئ غرفة أو أدخل الرمز.","good");const saved=localStorage.getItem("fb_room");if(saved){try{const s=await get(roomRef(saved));if(s.exists()&&s.val().players?.[uid])await enterRoom(saved);else localStorage.removeItem("fb_room");}catch{localStorage.removeItem("fb_room");}}});
+  }catch(e){msg(e.message||"تحقق من إعدادات Firebase.","bad");}
+  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+</script>
+</body>
+</html>

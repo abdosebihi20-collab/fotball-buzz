@@ -1,0 +1,39 @@
+{
+  "rules": {
+    "rooms": {
+      "$roomCode": {
+        ".read": "auth != null && data.child('players').child(auth.uid).exists()",
+        "hostUid": {
+          ".write": "auth != null && !data.exists() && newData.val() == auth.uid"
+        },
+        "createdAt": {
+          ".write": "auth != null && !data.exists() && data.parent().child('hostUid').val() == auth.uid"
+        },
+        "status": {
+          ".write": "auth != null && data.parent().child('hostUid').val() == auth.uid"
+        },
+        "questionIndex": {
+          ".write": "auth != null && data.parent().child('hostUid').val() == auth.uid"
+        },
+        "round": {
+          ".write": "auth != null && data.parent().child('hostUid').val() == auth.uid"
+        },
+        "players": {
+          ".read": "auth != null",
+          "$uid": {
+            ".write": "auth != null && ((auth.uid == $uid && ((!data.exists() && newData.exists() && data.parent().parent().child('hostUid').exists() && data.parent().numChildren() < 2) || (data.exists() && !newData.exists()))) || (data.parent().parent().child('hostUid').val() == auth.uid && data.exists() && newData.exists() && newData.child('name').val() == data.child('name').val() && newData.child('score').val() == data.child('score').val() + 1)",
+            ".validate": "newData.hasChildren(['name', 'score']) && newData.child('name').isString() && newData.child('name').val().length <= 18 && newData.child('score').isNumber() && newData.child('score').val() >= 0"
+          }
+        },
+        "actions": {
+          "$uid": {
+            "$actionId": {
+              ".write": "auth != null && ((auth.uid == $uid && !data.exists() && data.parent().parent().parent().child('players').child(auth.uid).exists()) || (data.parent().parent().parent().child('hostUid').val() == auth.uid && data.exists() && !newData.exists()))",
+              ".validate": "newData.hasChildren(['type', 'questionIndex']) && newData.child('type').isString() && newData.child('questionIndex').isNumber() && newData.child('questionIndex').val() >= 0 && ((newData.child('type').val() == 'buzz' && !newData.child('choice').exists()) || (newData.child('type').val() == 'answer' && newData.child('choice').isNumber() && newData.child('choice').val() >= 0 && newData.child('choice').val() <= 3))"
+            }
+          }
+        }
+      }
+    }
+  }
+}
