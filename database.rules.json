@@ -1,67 +1,89 @@
+
 {
   "rules": {
     ".read": false,
     ".write": false,
+
     "rooms": {
       "$roomCode": {
         ".read": "auth != null && data.child('players').child(auth.uid).exists()",
         ".write": "auth != null && data.child('hostUid').val() == auth.uid && !newData.exists()",
+
         "hostUid": {
+          ".read": "auth != null",
           ".write": "auth != null && !data.exists() && newData.val() == auth.uid",
           ".validate": "newData.isString()"
         },
+
+        "guestUid": {
+          ".read": "auth != null",
+          ".write": "auth != null && ((!data.exists() && newData.val() == auth.uid && data.parent().child('hostUid').val() != auth.uid && data.parent().child('status').val() == 'playing' && data.parent().child('createdAt').val() > now - 86400000) || (data.val() == auth.uid && !newData.exists()))",
+          ".validate": "newData.isString()"
+        },
+
         "createdAt": {
           ".write": "auth != null && !data.exists() && data.parent().child('hostUid').val() == auth.uid",
           ".validate": "newData.isNumber() && newData.val() > now - 300000 && newData.val() <= now + 60000"
         },
+
         "status": {
           ".write": "auth != null && data.parent().child('hostUid').val() == auth.uid && data.parent().child('createdAt').val() > now - 86400000",
           ".validate": "newData.val() == 'playing' || newData.val() == 'finished'"
         },
+
         "questionIndex": {
           ".write": "auth != null && data.parent().child('hostUid').val() == auth.uid && data.parent().child('createdAt').val() > now - 86400000",
-          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 10"
+          ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 100"
         },
+
         "round": {
           ".write": "auth != null && data.parent().child('hostUid').val() == auth.uid && data.parent().child('createdAt').val() > now - 86400000",
           ".validate": "newData.hasChildren(['state', 'attempts']) && (newData.child('state').val() == 'open' || newData.child('state').val() == 'resolved') && newData.child('attempts').isNumber() && newData.child('attempts').val() >= 0 && newData.child('attempts').val() <= 2"
         },
+
         "players": {
           "$uid": {
-            ".write": "auth != null && ((auth.uid == $uid && ((!data.exists() && newData.exists() && data.parent().parent().child('hostUid').exists() && data.parent().parent().child('status').val() == 'playing' && data.parent().parent().child('createdAt').val() > now - 86400000) || (data.exists() && !newData.exists()))) || (data.parent().parent().child('hostUid').val() == auth.uid && data.parent().parent().child('createdAt').val() > now - 86400000 && data.exists() && newData.exists() && newData.child('name').val() == data.child('name').val() && newData.child('createdAt').val() == data.child('createdAt').val() && (newData.child('score').val() == data.child('score').val() + 1 || (data.parent().parent().child('status').val() == 'finished' && newData.child('score').val() == 0))))",
+            ".write": "auth != null && ((auth.uid == $uid && ((!data.exists() && newData.exists() && (data.parent().parent().child('hostUid').val() == auth.uid || data.parent().parent().child('guestUid').val() == auth.uid) && data.parent().parent().child('status').val() == 'playing' && data.parent().parent().child('createdAt').val() > now - 86400000) || (data.exists() && !newData.exists()))) || (data.parent().parent().child('hostUid').val() == auth.uid && data.exists() && newData.exists() && newData.child('name').val() == data.child('name').val() && newData.child('createdAt').val() == data.child('createdAt').val() && (newData.child('score').val() == data.child('score').val() + 1 || (data.parent().parent().child('status').val() == 'finished' && newData.child('score').val() == 0))))",
             ".validate": "newData.hasChildren(['name', 'score']) && newData.child('name').isString() && newData.child('name').val().length > 0 && newData.child('name').val().length <= 18 && newData.child('score').isNumber() && newData.child('score').val() >= 0 && (data.exists() || newData.child('score').val() == 0) && (!newData.child('createdAt').exists() || newData.child('createdAt').isNumber())"
           }
         },
+
         "actions": {
           "$uid": {
             "$actionId": {
               ".write": "auth != null && data.parent().parent().parent().child('createdAt').val() > now - 86400000 && ((auth.uid == $uid && !data.exists() && data.parent().parent().parent().child('players').child(auth.uid).exists()) || (data.parent().parent().parent().child('hostUid').val() == auth.uid && data.exists() && !newData.exists()))",
-              ".validate": "newData.hasChildren(['type', 'questionIndex']) && newData.child('type').isString() && newData.child('questionIndex').isNumber() && newData.child('questionIndex').val() >= 0 && newData.child('questionIndex').val() < 10 && ((newData.child('type').val() == 'buzz' && !newData.child('choice').exists()) || (newData.child('type').val() == 'answer' && newData.child('choice').isNumber() && newData.child('choice').val() >= 0 && newData.child('choice').val() <= 3))"
+              ".validate": "newData.hasChildren(['type', 'questionIndex']) && newData.child('type').isString() && newData.child('questionIndex').isNumber() && newData.child('questionIndex').val() >= 0 && newData.child('questionIndex').val() < 100 && ((newData.child('type').val() == 'buzz' && !newData.child('choice').exists()) || (newData.child('type').val() == 'answer' && newData.child('choice').isNumber() && newData.child('choice').val() >= 0 && newData.child('choice').val() <= 3))"
             }
           }
         }
       }
     },
+
     "profiles": {
       "$uid": {
         ".read": "auth != null && (auth.uid == $uid || root.child('friends').child(auth.uid).child($uid).exists() || root.child('friendRequests').child(auth.uid).child($uid).exists() || root.child('friendRequests').child($uid).child(auth.uid).child('status').val() == 'accepted')",
+
         "displayName": {
           ".write": "auth != null && auth.uid == $uid",
           ".validate": "newData.isString() && newData.val().length > 0 && newData.val().length <= 18"
         },
+
         "photoURL": {
           ".write": "auth != null && auth.uid == $uid",
           ".validate": "newData.isString() && newData.val().length <= 2048"
         },
+
         "friendCode": {
           ".write": "auth != null && auth.uid == $uid && root.child('friendCodes').child(newData.val()).val() == auth.uid && (!data.exists() || data.val() == newData.val())",
           ".validate": "newData.isString() && newData.val().matches(/^FB-[A-HJ-NP-Z2-9]{8}$/)"
         },
+
         "stats": {
           ".write": false
         }
       }
     },
+
     "friendCodes": {
       "$code": {
         ".read": "auth != null",
@@ -69,16 +91,18 @@
         ".validate": "newData.isString() && newData.val() == auth.uid && $code.matches(/^FB-[A-HJ-NP-Z2-9]{8}$/)"
       }
     },
+
     "friendRequests": {
       "$toUid": {
         ".read": "auth != null && auth.uid == $toUid",
         "$fromUid": {
           ".read": "auth != null && (auth.uid == $toUid || auth.uid == $fromUid)",
           ".write": "auth != null && ((auth.uid == $fromUid && auth.uid != $toUid && !data.exists() && newData.child('fromUid').val() == auth.uid && newData.child('status').val() == 'pending' && root.child('profiles').child(auth.uid).exists()) || (auth.uid == $toUid && data.child('status').val() == 'pending' && newData.child('status').val() == 'accepted' && newData.child('fromUid').val() == data.child('fromUid').val()) || ((auth.uid == $fromUid || auth.uid == $toUid) && !newData.exists()))",
-          ".validate": "newData.hasChildren(['fromUid', 'name', 'code', 'status', 'createdAt']) && newData.child('fromUid').val() == $fromUid && newData.child('name').isString() && newData.child('name').val() == root.child('profiles').child($fromUid).child('displayName').val() && newData.child('code').isString() && root.child('profiles').child($fromUid).child('friendCode').val() == newData.child('code').val() && (newData.child('status').val() == 'pending' || newData.child('status').val() == 'accepted') && newData.child('createdAt').isNumber()"
+          ".validate": "newData.hasChildren(['fromUid', 'name', 'code', 'status', 'createdAt']) && newData.child('fromUid').val() == $fromUid && newData.child('name').isString() && newData.child('code').isString() && (newData.child('status').val() == 'pending' || newData.child('status').val() == 'accepted') && newData.child('createdAt').isNumber()"
         }
       }
     },
+
     "outgoingRequests": {
       "$fromUid": {
         ".read": "auth != null && auth.uid == $fromUid",
@@ -88,6 +112,7 @@
         }
       }
     },
+
     "friends": {
       "$uid": {
         ".read": "auth != null && auth.uid == $uid",
@@ -97,6 +122,7 @@
         }
       }
     },
+
     "presence": {
       "$uid": {
         ".read": "auth != null && (auth.uid == $uid || root.child('friends').child(auth.uid).child($uid).exists())",
