@@ -1,7 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 
-import { claimBuzz, expireAnswer, recordAnswer } from "../game-logic.js";
+import {
+  claimBuzz,
+  expireAnswer,
+  isPermissionDenied,
+  isRoomExpired,
+  isValidRoomCode,
+  recordAnswer,
+  roomJoinErrorMessage
+} from "../game-logic.js";
 
 const initialRound = () => ({
   state: "open",
@@ -54,4 +62,28 @@ test("late answers are rejected and timeout resolves only at the deadline", () =
   assert.equal(recordAnswer(buzzed, "player-a", 1, true, 16001), null);
   assert.equal(expireAnswer(buzzed, 15999), null);
   assert.equal(expireAnswer(buzzed, 16000).timedOut, true);
+});
+
+test("room codes accept only the six-character alphabet used by generation", () => {
+  assert.equal(isValidRoomCode("ABCD23"), true);
+  assert.equal(isValidRoomCode("ABCI23"), false);
+  assert.equal(isValidRoomCode("ABCO23"), false);
+  assert.equal(isValidRoomCode("ABC123"), false);
+  assert.equal(isValidRoomCode("ABC23"), false);
+});
+
+test("permission-denied room joins return a safe, actionable explanation", () => {
+  assert.equal(isPermissionDenied({ code: "PERMISSION_DENIED" }), true);
+  assert.equal(isPermissionDenied({ message: "PERMISSION_DENIED: Permission denied" }), true);
+  assert.equal(isPermissionDenied({ code: "network/timeout" }), false);
+  assert.match(roomJoinErrorMessage({ code: "PERMISSION_DENIED" }), /ممتلئة أو منتهية الصلاحية/);
+  assert.match(roomJoinErrorMessage({ code: "network/timeout", message: "timeout" }), /timeout/);
+});
+
+test("room expiry is calculated from a valid creation timestamp", () => {
+  const createdAt = 1000;
+
+  assert.equal(isRoomExpired({ createdAt }, createdAt + 24 * 60 * 60 * 1000 - 1), false);
+  assert.equal(isRoomExpired({ createdAt }, createdAt + 24 * 60 * 60 * 1000), true);
+  assert.equal(isRoomExpired({}), true);
 });

@@ -1,3 +1,28 @@
+export const ROOM_CODE_PATTERN = /^[A-HJ-NP-Z2-9]{6}$/;
+
+export function isValidRoomCode(code) {
+  return typeof code === "string" && ROOM_CODE_PATTERN.test(code);
+}
+
+export function isPermissionDenied(error) {
+  return error?.code === "PERMISSION_DENIED" ||
+    error?.code === "database/permission-denied" ||
+    /^PERMISSION_DENIED\b/.test(error?.message || "");
+}
+
+export function isRoomExpired(room, now = Date.now()) {
+  const createdAt = Number(room?.createdAt);
+  return !Number.isFinite(createdAt) || createdAt <= 0 ||
+    now - createdAt >= 24 * 60 * 60 * 1000;
+}
+
+export function roomJoinErrorMessage(error) {
+  if (isPermissionDenied(error)) {
+    return "تعذر الانضمام: رمز الغرفة غير صحيح، أو الغرفة ممتلئة أو منتهية الصلاحية أو المباراة انتهت.";
+  }
+  return `تعذر الانضمام إلى الغرفة: ${error?.message || "تحقق من اتصال الإنترنت وحاول مجدداً."}`;
+}
+
 export function claimBuzz(round, actor, now, durationMs) {
   if (
     !round ||
