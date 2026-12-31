@@ -142,7 +142,7 @@
   import { getAuth, signInAnonymously, onAuthStateChanged, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, GoogleAuthProvider, linkWithRedirect, signInWithRedirect, getRedirectResult, sendPasswordResetEmail, signOut, updateProfile as updateAuthProfile } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
   import { getDatabase, ref, get, set, update, onValue, runTransaction, remove, push, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
   import { firebaseConfig } from "./firebase-config.js";
-  import { claimBuzz, expireAnswer as expireRoundState, recordAnswer } from "./game-logic.js";
+  import { claimBuzz, expireAnswer as expireRoundState, isPermissionDenied, isRoomExpired, isValidRoomCode, recordAnswer, roomJoinErrorMessage } from "./game-logic.js";
 
   const $ = (id) => document.getElementById(id);
   const questions = [
@@ -167,7 +167,6 @@
   const gameMsg=(t,kind="")=>{const el=$("gameStatus");el.textContent=t;el.className="status "+kind;};
   const cleanName=(s)=>String(s||"").trim().slice(0,18)||"لاعب";
   const roomRef=(code)=>ref(db,`rooms/${code}`);
-  const playerCount=(players)=>Object.keys(players||{}).length;
   const codeAlphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
   const randomToken=(length)=>{const bytes=crypto.getRandomValues(new Uint8Array(length));return Array.from(bytes,value=>codeAlphabet[value%codeAlphabet.length]).join("");};
   const randomCode=()=>randomToken(6);
@@ -345,6 +344,24 @@
       else if(hostActionsUnsubscribe){hostActionsUnsubscribe();hostActionsUnsubscribe=null;}
     },(e)=>gameMsg("تعذر قراءة الغرفة: "+e.message,"bad"));
   }
+  async function joinRoomByCode(code,name){
+    try{
+      await set(ref(db,`rooms/${code}/players/${uid}`),{name,score:0});
+    }catch(writeError){
+      if(!isPermissionDenied(writeError))throw writeError;
+      let existing;
+      try{existing=await get(roomRef(code));}
+      catch(readError){
+        if(isPermissionDenied(readError))throw writeError;
+        throw readError;
+      }
+      if(!existing.exists())throw writeError;
+      const room=existing.val();
+      if(!room.players?.[uid]&&room.hostUid!==uid)throw writeError;
+      if(isRoomExpired(room))throw new Error("انتهت صلاحية الغرفة. اطلب من صديقك إنشاء غرفة جديدة.");
+    }
+    await enterRoom(code);
+  }
   function startHostActionListener(){
     if(hostActionsUnsubscribe || !currentCode) return;
     const actionsRef=ref(db,`rooms/${currentCode}/actions`);
@@ -396,33 +413,43 @@
   }
   async function createRoom(){
     if(busy)return; busy=true; $("createBtn").disabled=true;
+    let reservedCode=null;
     try{
-      myName=cleanName($("playerName").value); let code, exists=true;
-      for(let i=0;i<8&&exists;i++){code=randomCode();const s=await get(ref(db,`rooms/${code}/players`));exists=s.exists();}
-      if(exists)throw new Error("تعذر إنشاء رمز جديد. أعد المحاولة.");
-      await set(ref(db,`rooms/${code}/hostUid`),uid);
-      await set(ref(db,`rooms/${code}/createdAt`),Date.now());
-      await set(ref(db,`rooms/${code}/players/${uid}`),{name:myName,score:0,createdAt:Date.now()});
-      await set(ref(db,`rooms/${code}/status`),"playing");
-      await set(ref(db,`rooms/${code}/questionIndex`),0);
-      await set(ref(db,`rooms/${code}/round`),{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null,matchStartedAt:Date.now()});
-      await enterRoom(code);
-    }catch(e){msg(e.message||"حدث خطأ أثناء إنشاء الغرفة.","bad");}
+      myName=cleanName($("playerName").value);
+      for(let attempt=0;attempt<12;attempt++){
+        const code=randomCode();
+        try{
+          await set(ref(db,`rooms/${code}/hostUid`),uid);
+          reservedCode=code;
+          break;
+        }catch(e){
+          if(!isPermissionDenied(e))throw e;
+        }
+      }
+      if(!reservedCode)throw new Error("تعذر حجز رمز غرفة فريد. حاول مرة أخرى.");
+      const createdAt=Date.now();
+      await set(ref(db,`rooms/${reservedCode}/createdAt`),createdAt);
+      await set(ref(db,`rooms/${reservedCode}/status`),"playing");
+      await set(ref(db,`rooms/${reservedCode}/questionIndex`),0);
+      await set(ref(db,`rooms/${reservedCode}/round`),{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null,matchStartedAt:createdAt});
+      await set(ref(db,`rooms/${reservedCode}/players/${uid}`),{name:myName,score:0,createdAt});
+      await enterRoom(reservedCode);
+    }catch(e){
+      if(reservedCode){
+        try{await remove(roomRef(reservedCode));}
+        catch(cleanupError){console.warn("تعذر تنظيف الغرفة غير المكتملة:",cleanupError);}
+      }
+      msg(e.message||"حدث خطأ أثناء إنشاء الغرفة.","bad");
+    }
     finally{busy=false;$("createBtn").disabled=false;}
   }
   async function joinRoom(){
     if(busy)return; busy=true; $("joinBtn").disabled=true;
     try{
       myName=cleanName($("playerName").value);const code=$("roomInput").value.trim().toUpperCase();
-      if(!/^[A-Z2-9]{6}$/.test(code))throw new Error("اكتب رمزاً صحيحاً من 6 أحرف وأرقام.");
-      const createdAtSnap=await get(ref(db,`rooms/${code}/createdAt`));if(!createdAtSnap.exists())throw new Error("الغرفة غير موجودة. تحقق من الرمز.");
-      if(Date.now()-Number(createdAtSnap.val())>24*60*60*1000)throw new Error("انتهت صلاحية الغرفة. اطلب من صديقك إنشاء غرفة جديدة.");
-      const s=await get(ref(db,`rooms/${code}/players`));if(!s.exists())throw new Error("الغرفة غير موجودة. تحقق من الرمز.");
-      const players=s.val()||{};
-      if(!players[uid]&&playerCount(players)>=2)throw new Error("الغرفة ممتلئة، فيها لاعبان بالفعل.");
-      if(!players[uid])await set(ref(db,`rooms/${code}/players/${uid}`),{name:myName,score:0});
-      await enterRoom(code);
-    }catch(e){msg(e.message||"تعذر دخول الغرفة.","bad");}
+      if(!isValidRoomCode(code))throw new Error("اكتب رمزاً صحيحاً من 6 أحرف وأرقام.");
+      await joinRoomByCode(code,myName);
+    }catch(e){msg(e?.message&& !isPermissionDenied(e) ? e.message : roomJoinErrorMessage(e),"bad");}
     finally{busy=false;$("joinBtn").disabled=false;}
   }
   async function buzz(){
@@ -469,7 +496,7 @@
     catch(e){gameMsg("لم يتم حذف اللاعب من الغرفة: "+e.message,"bad");}
     if(timerInterval)clearInterval(timerInterval);timerInterval=null;
     for(const unsub of [hostActionsUnsubscribe,unsubscribe])if(unsub)unsub();
-    hostActionsUnsubscribe=null;unsubscribe=null;currentCode=null;currentRoom=null;processedActions.clear();$("game").classList.add("hidden");$("setup").classList.remove("hidden");$("accountCard").classList.remove("hidden");$("friendCard").classList.remove("hidden");$("profileCard").classList.remove("hidden");msg("خرجت من الغرفة. يمكنك إنشاء غرفة جديدة أو إدخال رمز آخر.","good");
+    hostActionsUnsubscribe=null;unsubscribe=null;currentCode=null;currentRoom=null;processedActions.clear();localStorage.removeItem("fb_room");$("game").classList.add("hidden");$("setup").classList.remove("hidden");$("accountCard").classList.remove("hidden");$("friendCard").classList.remove("hidden");$("profileCard").classList.remove("hidden");msg("خرجت من الغرفة. يمكنك إنشاء غرفة جديدة أو إدخال رمز آخر.","good");
   }
   async function shareRoomInvite(friendName="صديق"){
     if(!currentCode)return friendMsg("أنشئ غرفة أولاً، ثم ادعُ صديقك.","bad");
@@ -524,9 +551,9 @@
   updateToggleButtons();
   $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(currentCode);gameMsg("تم نسخ رمز الغرفة.","good");}catch{gameMsg("انسخ الرمز يدوياً: "+currentCode);}};
   $("inviteBtn").onclick=()=>shareRoomInvite();
-  $("roomInput").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z2-9]/g,"").slice(0,6));
+  $("roomInput").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-HJ-NP-Z2-9]/g,"").slice(0,6));
   const inviteCode=new URL(location.href).searchParams.get("room")?.toUpperCase();
-  if(inviteCode&&/^[A-Z2-9]{6}$/.test(inviteCode))$("roomInput").value=inviteCode;
+  if(isValidRoomCode(inviteCode))$("roomInput").value=inviteCode;
   $("friendSearch").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z2-9-]/g,"").slice(0,11));
   window.addEventListener("offline",()=>{if(currentCode)gameMsg("انقطع الإنترنت — نحاول إعادة الاتصال تلقائياً…","bad");else msg("لا يوجد اتصال بالإنترنت.","bad");});
   window.addEventListener("online",()=>{if(currentCode)gameMsg("عاد الاتصال — جارٍ مزامنة المباراة…","good");else msg("عاد اتصال الإنترنت.","good");});
@@ -546,26 +573,18 @@
       const saved=localStorage.getItem("fb_room");
       if(saved&&!currentCode){
         try{
-          const roomSnap=await get(roomRef(saved));
-          if(!roomSnap.exists()){localStorage.removeItem("fb_room");}
-          else{
-            const room=roomSnap.val();
-            if(room.hostUid===uid){await enterRoom(saved);}
-            else if(room.players?.[uid]){await enterRoom(saved);}
-            else{
-              const createdAt=Number(room.createdAt)||0;
-              if(createdAt && Date.now()-createdAt>24*60*60*1000){localStorage.removeItem("fb_room");}
-              else if(playerCount(room.players||{})<2){
-                myName=cleanName($("playerName").value||myName);
-                await set(ref(db,`rooms/${saved}/players/${uid}`),{name:myName,score:0});
-                await enterRoom(saved);
-              }else{
-                localStorage.removeItem("fb_room");
-                gameMsg("الغرفة ممتلئة ولا يمكن استعادة الانضمام.","bad");
-              }
-            }
+          if(!isValidRoomCode(saved)){localStorage.removeItem("fb_room");return;}
+          myName=cleanName($("playerName").value||myName);
+          await joinRoomByCode(saved,myName);
+        }catch(e){
+          if(isPermissionDenied(e)||e.message==="انتهت صلاحية الغرفة. اطلب من صديقك إنشاء غرفة جديدة."){
+            localStorage.removeItem("fb_room");
+            gameMsg(isPermissionDenied(e)?roomJoinErrorMessage(e):e.message,"bad");
+          }else{
+            console.warn("تعذرت استعادة الغرفة المحفوظة:",e);
+            gameMsg("تعذر استعادة الغرفة. تحقق من الاتصال أو أعد الانضمام بالرمز.","bad");
           }
-        }catch(e){console.warn("تعذرت استعادة الغرفة المحفوظة:",e);gameMsg("تعذر استعادة الغرفة. تحقق من الاتصال أو أعد الانضمام بالرمز.","bad");}
+        }
       }
     });
     if(!auth.currentUser)signInAnonymously(auth).catch(e=>msg("فشل تسجيل الدخول كضيف: "+e.message,"bad"));
