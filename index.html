@@ -544,8 +544,29 @@
       try{await ensureProfile(user);ensurePresence();}
       catch(e){profileReady=false;setSocialAvailability(false);$("friendCodeView").textContent="الملف الاجتماعي يحتاج إعداد قواعد Realtime Database.";setAccountStatus("الحساب يعمل، لكن قواعد Firebase الحالية لا تسمح بتخزين الملفات والأصدقاء: "+e.message,"bad");}
       const saved=localStorage.getItem("fb_room");
-      if(saved&&!currentCode){try{const s=await get(ref(db,`rooms/${saved}/players/${uid}`));if(s.exists())await enterRoom(saved);else localStorage.removeItem("fb_room");}
-        catch(e){console.warn("تعذرت استعادة الغرفة المحفوظة:",e);gameMsg("تعذر استعادة الغرفة. تحقق من الاتصال أو أعد الانضمام بالرمز.","bad");}}
+      if(saved&&!currentCode){
+        try{
+          const roomSnap=await get(roomRef(saved));
+          if(!roomSnap.exists()){localStorage.removeItem("fb_room");}
+          else{
+            const room=roomSnap.val();
+            if(room.hostUid===uid){await enterRoom(saved);}
+            else if(room.players?.[uid]){await enterRoom(saved);}
+            else{
+              const createdAt=Number(room.createdAt)||0;
+              if(createdAt && Date.now()-createdAt>24*60*60*1000){localStorage.removeItem("fb_room");}
+              else if(playerCount(room.players||{})<2){
+                myName=cleanName($("playerName").value||myName);
+                await set(ref(db,`rooms/${saved}/players/${uid}`),{name:myName,score:0});
+                await enterRoom(saved);
+              }else{
+                localStorage.removeItem("fb_room");
+                gameMsg("الغرفة ممتلئة ولا يمكن استعادة الانضمام.","bad");
+              }
+            }
+          }
+        }catch(e){console.warn("تعذرت استعادة الغرفة المحفوظة:",e);gameMsg("تعذر استعادة الغرفة. تحقق من الاتصال أو أعد الانضمام بالرمز.","bad");}
+      }
     });
     if(!auth.currentUser)signInAnonymously(auth).catch(e=>msg("فشل تسجيل الدخول كضيف: "+e.message,"bad"));
   }catch(e){msg(e.message||"تحقق من إعدادات Firebase.","bad");}
