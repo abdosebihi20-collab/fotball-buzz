@@ -74,11 +74,12 @@
           <button class="secondary" id="saveNameBtn" type="button">حفظ الاسم</button>
           <button id="linkEmailBtn" type="button">حفظ الحساب بالبريد</button>
           <button class="secondary" id="emailLoginBtn" type="button">دخول بالبريد</button>
-          <button class="secondary" id="googleBtn" type="button">الدخول عبر Google</button>
+          <button class="secondary" id="googleLinkBtn" type="button">ربط Google بالضيف</button>
+          <button class="secondary" id="googleBtn" type="button">دخول بحساب Google</button>
           <button class="secondary" id="resetPasswordBtn" type="button">استعادة كلمة المرور</button>
           <button class="secondary" id="signOutBtn" type="button">تسجيل الخروج</button>
         </div>
-        <p class="small">ترقية حساب الضيف تربط بيانات الدخول بحسابك الحالي وتحافظ على معرّف اللاعب. بريدك لا يظهر للآخرين.</p>
+        <p class="small">اربط البريد أو Google بحساب الضيف للحفاظ على معرّف اللاعب. الدخول بحساب موجود لا يدمج بيانات الضيف تلقائياً؛ ستظهر رسالة تأكيد قبل تبديل الحساب. بريدك لا يظهر للآخرين.</p>
         <div id="accountMsg" class="inline-status" aria-live="polite"></div>
       </details>
     </section>
@@ -138,9 +139,10 @@
   </main>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-  import { getAuth, signInAnonymously, onAuthStateChanged, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, GoogleAuthProvider, linkWithRedirect, signInWithRedirect, getRedirectResult, sendPasswordResetEmail, signOut, updateProfile as updateAuthProfile, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, GoogleAuthProvider, linkWithRedirect, signInWithRedirect, getRedirectResult, sendPasswordResetEmail, signOut, updateProfile as updateAuthProfile } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
   import { getDatabase, ref, get, set, update, onValue, runTransaction, remove, push, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
   import { firebaseConfig } from "./firebase-config.js";
+  import { claimBuzz, expireAnswer as expireRoundState, recordAnswer } from "./game-logic.js";
 
   const $ = (id) => document.getElementById(id);
   const questions = [
@@ -316,7 +318,10 @@
   async function expireAnswer(round,room){
     if(!currentCode||room.hostUid!==uid||!round.answerDeadline||Date.now()<Number(round.answerDeadline))return;
     const rr=ref(db,`rooms/${currentCode}/round`);
-    await runTransaction(rr,current=>{if(!current||current.state==="resolved"||!current.buzzedBy||Number(current.answerDeadline)!==Number(round.answerDeadline))return;return{...current,state:"resolved",buzzedBy:null,timedOut:true,lastResult:false,answeredBy:null};});
+    await runTransaction(rr,current=>{
+      if(!current||Number(current.answerDeadline)!==Number(round.answerDeadline))return;
+      return expireRoundState(current,Date.now())||undefined;
+    });
   }
   async function enterRoom(code){
     if(!uid) throw new Error("مازال تسجيل الدخول ما كملش.");
@@ -357,18 +362,12 @@
       const roundRef=ref(db,`rooms/${currentCode}/round`);
       if(action.type==="buzz"){
         if(Object.keys(room.players||{}).length<2 || round.state==="resolved" || round.buzzedBy || round.blockedUid===actor) return;
-        const now=Date.now();await runTransaction(roundRef,current=>{if(!current||current.state==="resolved"||current.buzzedBy||current.blockedUid===actor)return;return{...current,buzzedBy:actor,buzzedAt:now,answerDeadline:now+ANSWER_SECONDS*1000};});
+        await runTransaction(roundRef,current=>claimBuzz(current,actor,Date.now(),ANSWER_SECONDS*1000)||undefined);
       }else if(action.type==="answer"){
         if(round.state==="resolved" || round.buzzedBy!==actor || Date.now()>Number(round.answerDeadline) || !Number.isInteger(action.choice) || action.choice<0 || action.choice>3) return;
         const q=questions[Number(room.questionIndex||0)%questions.length];
         const correct=action.choice===q.c;
-        const result=await runTransaction(roundRef,current=>{
-          if(!current||current.state==="resolved"||current.buzzedBy!==actor||Date.now()>Number(current.answerDeadline))return;
-          const attempts=(Number(current.attempts)||0)+1,next={...current,attempts,lastAnswerBy:actor,lastResult:correct,buzzedBy:null,buzzedAt:null,answerDeadline:null};
-          if(correct){next.state="resolved";next.answeredBy=actor;next.timedOut=false;}
-          else{next.blockedUid=actor;if(attempts>=2)next.state="resolved";}
-          return next;
-        });
+        const result=await runTransaction(roundRef,current=>recordAnswer(current,actor,action.choice,correct,Date.now())||undefined);
         if(result.committed&&correct){
           const playerRef=ref(db,`rooms/${currentCode}/players/${actor}`);
           await runTransaction(playerRef,p=>{if(!p)return p;p.score=(Number(p.score)||0)+1;return p;});
@@ -460,16 +459,26 @@
   async function linkEmail(){
     const email=$("accountEmail").value.trim(),password=$("accountPassword").value;
     if(!email||!password)return accountMsg("أدخل البريد الإلكتروني وكلمة المرور.","bad");
-    try{if(auth.currentUser?.isAnonymous){const credential=EmailAuthProvider.credential(email,password);await linkWithCredential(auth.currentUser,credential);}else await createUserWithEmailAndPassword(auth,email,password);accountMsg("تم ربط الحساب بالبريد مع الاحتفاظ بمعرّف اللاعب.","good");$("accountPassword").value="";}
+    if(!auth.currentUser?.isAnonymous)return accountMsg("هذا الحساب دائم بالفعل. سجّل الخروج قبل استخدام حساب آخر.","bad");
+    try{const credential=EmailAuthProvider.credential(email,password);await linkWithCredential(auth.currentUser,credential);accountMsg("تم ربط الحساب بالبريد مع الاحتفاظ بمعرّف اللاعب.","good");$("accountPassword").value="";}
     catch(e){accountMsg(`تعذر حفظ الحساب: ${e.code==="auth/credential-already-in-use"?"هذا البريد مرتبط بحساب آخر. سجّل الدخول إليه منفصلاً؛ لم يتم نقل بيانات الضيف.":e.message}`,"bad");}
   }
   async function emailLogin(){
     const email=$("accountEmail").value.trim(),password=$("accountPassword").value;if(!email||!password)return accountMsg("أدخل البريد وكلمة المرور.","bad");
+    if(auth.currentUser?.isAnonymous&&!confirm("الدخول إلى حساب موجود سيترك بيانات الضيف منفصلة ولن ينقلها. هل تريد المتابعة؟"))return;
     try{await signInWithEmailAndPassword(auth,email,password);accountMsg("تم تسجيل الدخول.","good");$("accountPassword").value="";}
     catch(e){accountMsg("تعذر تسجيل الدخول: "+e.message,"bad");}
   }
+  async function googleLink(){
+    if(!auth.currentUser?.isAnonymous)return accountMsg("ربط Google متاح لحساب الضيف فقط.","bad");
+    try{await linkWithRedirect(auth.currentUser,new GoogleAuthProvider());}
+    catch(e){accountMsg(`تعذر ربط Google: ${e.code==="auth/credential-already-in-use"?"هذا الحساب مرتبط بحساب آخر؛ بقي حساب الضيف كما هو ولم تُنقل بياناته.":e.message}`,"bad");}
+  }
   async function googleLogin(){
-    try{const provider=new GoogleAuthProvider();if(auth.currentUser?.isAnonymous)await linkWithRedirect(auth.currentUser,provider);else await signInWithRedirect(auth,provider);}
+    if(auth.currentUser&&!confirm(auth.currentUser.isAnonymous
+      ?"الدخول بحساب Google موجود سيترك بيانات الضيف منفصلة ولن ينقلها. هل تريد المتابعة؟"
+      :"سيتم تبديل الحساب الحالي بحساب Google. هل تريد المتابعة؟"))return;
+    try{await signInWithRedirect(auth,new GoogleAuthProvider());}
     catch(e){accountMsg("تعذر بدء تسجيل الدخول عبر Google: "+e.message,"bad");}
   }
   async function resetPassword(){
@@ -482,7 +491,7 @@
     catch(e){accountMsg("تعذر تسجيل الخروج: "+e.message,"bad");}
   }
   $("createBtn").onclick=createRoom;$("joinBtn").onclick=joinRoom;$("buzzBtn").onclick=buzz;$("nextBtn").onclick=nextQuestion;$("rematchBtn").onclick=rematch;$("leaveBtn").onclick=leave;$("friendSearchBtn").onclick=sendFriendRequest;
-  $("saveNameBtn").onclick=saveName;$("linkEmailBtn").onclick=linkEmail;$("emailLoginBtn").onclick=emailLogin;$("googleBtn").onclick=googleLogin;$("resetPasswordBtn").onclick=resetPassword;$("signOutBtn").onclick=logout;
+  $("saveNameBtn").onclick=saveName;$("linkEmailBtn").onclick=linkEmail;$("emailLoginBtn").onclick=emailLogin;$("googleLinkBtn").onclick=googleLink;$("googleBtn").onclick=googleLogin;$("resetPasswordBtn").onclick=resetPassword;$("signOutBtn").onclick=logout;
   $("soundBtn").onclick=()=>{soundEnabled=!soundEnabled;localStorage.setItem("fb_sound",soundEnabled?"on":"off");updateToggleButtons();feedback();};
   $("vibrateBtn").onclick=()=>{vibrateEnabled=!vibrateEnabled;localStorage.setItem("fb_vibrate",vibrateEnabled?"on":"off");updateToggleButtons();feedback();};
   updateToggleButtons();
@@ -497,7 +506,7 @@
   try{
     checkConfig();app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
     onValue(ref(db,".info/connected"),snap=>{if(!snap.val()){if(currentCode)gameMsg("الاتصال غير متاح — ستتم إعادة الاتصال تلقائياً…","bad");}else if(currentCode)gameMsg("عاد الاتصال — جارٍ مزامنة المباراة…","good");});
-    getRedirectResult(auth).catch(e=>accountMsg("تعذر إكمال تسجيل الدخول: "+e.message,"bad"));
+    getRedirectResult(auth).catch(e=>accountMsg(`تعذر إكمال تسجيل الدخول: ${e.code==="auth/credential-already-in-use"?"حساب Google هذا مرتبط بحساب آخر. بقي حساب الضيف دون تغيير؛ استخدم زر الدخول بحساب Google إذا كنت تريد التبديل إليه.":e.message}`,"bad"));
     onAuthStateChanged(auth,async user=>{
       if(!user)return;
       if(uid&&uid!==user.uid&&currentCode)await leave();
