@@ -18,12 +18,70 @@
     .status{padding:11px 13px;background:#0e192a;border:1px solid var(--line);border-radius:12px;color:var(--muted);margin:10px 0}.status.good{border-color:#257c5d;color:#93f0c4}.status.bad{border-color:#874351;color:#ffb2ba}
     .room-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.code{font-size:25px;letter-spacing:4px;font-weight:800;color:#8cf0c2;direction:ltr}.players{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0}.player{padding:12px;border:1px solid var(--line);border-radius:13px;background:#101b2c}.player b{display:block}.player span{font-size:13px;color:var(--muted)}.score{font-size:23px;color:#8cf0c2;font-weight:800}
     .question{font-size:21px;font-weight:800;line-height:1.55;margin:16px 0}.options{display:grid;grid-template-columns:1fr 1fr;gap:10px}.option{background:var(--panel2);border:1px solid var(--line);color:var(--text);text-align:right}.buzz{width:100%;padding:20px;font-size:22px;border-radius:16px;background:linear-gradient(135deg,#34e69a,#13a96e);margin:12px 0}.answer-note{font-weight:700;margin:12px 0}.foot{text-align:center;color:var(--muted);font-size:12px;padding-top:14px}
+    :root{--accent:#36e29a;--blue:#36a9ff;--line:#2a3b54}
+    body{background:radial-gradient(ellipse at 50% -5%,#1d4360 0,#101827 48%,#0a111c 100%);background-attachment:fixed}
+    .wrap{max-width:760px;padding-top:max(18px,env(safe-area-inset-top));padding-bottom:max(28px,env(safe-area-inset-bottom))}
+    .top{padding:18px 4px 20px}.ball{display:inline-grid;place-items:center;width:78px;height:78px;overflow:hidden;border:1px solid #4d7189;border-radius:26px;background:linear-gradient(145deg,#173b4c,#13263b);box-shadow:0 12px 35px #06131f99;font-size:44px}.ball img{width:100%;height:100%;object-fit:cover}.top h1{font-size:clamp(27px,7vw,36px);letter-spacing:.2px}.top p{font-size:15px}
+    .card{background:linear-gradient(145deg,#18263aF5,#121e30F5);border-color:#304762;border-radius:20px;box-shadow:0 16px 42px #02091355;animation:card-in .28s ease both}
+    @keyframes card-in{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+    button{min-height:48px;box-shadow:0 4px 14px #0002;transition:transform .16s ease,filter .16s ease,box-shadow .16s ease}
+    button:hover:not(:disabled){filter:brightness(1.08);box-shadow:0 7px 20px #0003}button:active:not(:disabled){transform:scale(.97)}
+    input{min-height:48px}input:focus{box-shadow:0 0 0 3px #36e29a22}
+    .secondary{background:linear-gradient(145deg,#253a55,#1a2a41)}
+    .buzz{min-height:80px;font-size:clamp(21px,5vw,26px);color:#082116;box-shadow:0 9px 28px #20c77e3d}
+    .buzz:not(:disabled){animation:buzz-pulse 1.8s ease-in-out infinite}
+    @keyframes buzz-pulse{50%{box-shadow:0 9px 34px #20c77e75}}
+    .question{font-size:clamp(20px,5.2vw,25px)}
+    .option{min-height:56px}.option.selected{border-color:var(--blue);background:#153e58;box-shadow:0 0 0 2px #36a9ff33}
+    .player{transition:border-color .2s,transform .2s}.player.first{border-color:var(--accent);box-shadow:0 0 0 1px #36e29a44}
+    .player .presence{color:#55e4a5}.player .offline{color:#8898ad}
+    .timer-track{height:8px;overflow:hidden;border-radius:99px;background:#0a1422;margin:9px 0 15px}.timer-bar{height:100%;width:100%;background:linear-gradient(90deg,#35df98,#48baff);transform-origin:right;transition:transform .25s linear,background .2s}
+    .timer-bar.urgent{background:linear-gradient(90deg,#ff6477,#ffb25d)}
+    .section-title{font-size:17px;margin:0 0 12px}.muted{color:var(--muted)}
+    .inline-status{font-size:13px;line-height:1.6;color:var(--muted);margin:8px 0}.list{display:grid;gap:8px;margin-top:12px}.list-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:#0e192a}
+    .list-row .row-actions{display:flex;gap:6px;flex-wrap:wrap}.list-row button{min-height:38px;padding:8px 11px;font-size:13px}
+    .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}.stat{padding:12px 7px;text-align:center;border-radius:13px;background:#0d1929;border:1px solid var(--line)}.stat b{display:block;color:#8cf0c2;font-size:20px}.stat span{font-size:11px;color:var(--muted)}
+    details summary{cursor:pointer;font-weight:800;list-style:none}details summary::-webkit-details-marker{display:none}details summary:after{content:"＋";float:left;color:var(--accent)}details[open] summary:after{content:"−"}
+    .toolbar{display:flex;justify-content:center;gap:9px;flex-wrap:wrap;margin:0 0 8px}.toolbar button{min-height:40px;padding:9px 12px;font-size:13px}
+    .logo-tag{font-size:11px;color:#95aac1;letter-spacing:2px;font-weight:800}
+    .winner{animation:win-pop .6s ease both;color:#8cf0c2}
+    @keyframes win-pop{50%{transform:scale(1.04)}}
+    .status.good{background:#102b27}.status.bad{background:#321e2b}
+    #accountCard,#friendCard,#profileCard{scroll-margin-top:12px}
+    @media(max-width:420px){.wrap{padding-inline:11px}.card{padding:14px;margin:10px 0}.row>*{min-width:calc(50% - 6px)}.stats{grid-template-columns:repeat(2,1fr)}.players{gap:7px}.player{padding:10px}.toolbar{gap:6px}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
     @media(max-width:420px){.options{grid-template-columns:1fr}.wrap{padding:12px}.card{padding:15px}}
   </style>
 </head>
 <body>
   <main class="wrap">
-    <header class="top"><div class="ball">⚽</div><h1>Football Buzz</h1><p>شكون يسبق يضغط ويجاوب صح؟</p></header>
+    <header class="top"><div class="ball"><img src="icon.svg" alt="" width="78" height="78"></div><div class="logo-tag">كرة القدم · الأصدقاء · التحدّي</div><h1>Football Buzz</h1><p>تحدّي كرة القدم بينك وبين أصحابك</p></header>
+    <nav class="toolbar" aria-label="إعدادات اللعبة">
+      <button class="secondary" id="soundBtn" type="button" aria-pressed="false">🔇 الصوت: مغلق</button>
+      <button class="secondary" id="vibrateBtn" type="button" aria-pressed="true">📳 الاهتزاز: يعمل</button>
+    </nav>
+    <section class="card" id="accountCard">
+      <details>
+        <summary>الحساب والملف الشخصي</summary>
+        <div style="height:14px"></div>
+        <div class="status" id="accountStatus" aria-live="polite">جاري تجهيز الحساب…</div>
+        <div class="row">
+          <div><label for="accountName">اسم اللاعب</label><input id="accountName" maxlength="18" placeholder="اسمك الظاهر للآخرين" autocomplete="nickname"></div>
+          <div><label for="accountEmail">البريد الإلكتروني</label><input id="accountEmail" type="email" placeholder="name@example.com" autocomplete="email" inputmode="email"></div>
+          <div><label for="accountPassword">كلمة المرور</label><input id="accountPassword" type="password" placeholder="8 أحرف على الأقل" autocomplete="new-password"></div>
+        </div>
+        <div class="row" style="margin-top:10px">
+          <button class="secondary" id="saveNameBtn" type="button">حفظ الاسم</button>
+          <button id="linkEmailBtn" type="button">حفظ الحساب بالبريد</button>
+          <button class="secondary" id="emailLoginBtn" type="button">دخول بالبريد</button>
+          <button class="secondary" id="googleBtn" type="button">الدخول عبر Google</button>
+          <button class="secondary" id="resetPasswordBtn" type="button">استعادة كلمة المرور</button>
+          <button class="secondary" id="signOutBtn" type="button">تسجيل الخروج</button>
+        </div>
+        <p class="small">ترقية حساب الضيف تربط بيانات الدخول بحسابك الحالي وتحافظ على معرّف اللاعب. بريدك لا يظهر للآخرين.</p>
+        <div id="accountMsg" class="inline-status" aria-live="polite"></div>
+      </details>
+    </section>
     <section class="card" id="setup">
       <label for="playerName">اسم اللاعب</label><input id="playerName" maxlength="18" placeholder="اكتب اسمك" autocomplete="nickname">
       <div style="height:14px"></div>
@@ -32,23 +90,56 @@
       <p class="small">أنشئ غرفة وابعث الرمز لصاحبك. اللعبة تقبل لاعبين فقط في كل غرفة.</p>
     </section>
     <section class="card hidden" id="game">
-      <div class="room-head"><div><div class="small">رمز الغرفة</div><div class="code" id="roomCode">------</div></div><button class="secondary" id="copyBtn">نسخ الرمز</button></div>
+      <div class="room-head"><div><div class="small">رمز الغرفة</div><div class="code" id="roomCode">------</div></div><div class="row-actions"><button class="secondary" id="copyBtn">نسخ الرمز</button><button id="inviteBtn">دعوة صديق</button></div></div>
       <div class="status" id="gameStatus" aria-live="polite">في انتظار اللاعب الثاني…</div>
       <div class="players" id="players"></div>
       <div class="small" id="roundLabel">السؤال 1</div>
       <div class="question" id="questionText">في انتظار بداية اللعب…</div>
-      <button class="buzz" id="buzzBtn" disabled>⚡ اضغط أولاً (BUZZ)</button>
+      <div class="small" id="answerTimerLabel"></div>
+      <div class="timer-track hidden" id="timerTrack" aria-hidden="true"><div class="timer-bar" id="timerBar"></div></div>
+      <button class="buzz" id="buzzBtn" disabled>⚡ اضغط للإجابة</button>
       <div class="options hidden" id="options"></div>
       <div class="answer-note" id="answerNote" aria-live="polite"></div>
       <button class="hidden" id="nextBtn">السؤال التالي</button>
+      <button class="hidden secondary" id="rematchBtn" style="width:100%;margin-top:8px">إعادة المباراة</button>
       <button class="secondary" id="leaveBtn" style="width:100%;margin-top:10px">الخروج من الغرفة</button>
+    </section>
+    <section class="card" id="friendCard">
+      <details>
+        <summary>الأصدقاء والدعوات</summary>
+        <div style="height:14px"></div>
+        <div class="status" id="friendCodeView">رمز صداقة فريد لحسابك سيظهر هنا.</div>
+        <div class="row">
+          <input id="friendSearch" maxlength="11" placeholder="رمز الصديق مثل FB-7K29Q2XR" autocapitalize="characters" aria-label="رمز الصديق" disabled>
+          <button id="friendSearchBtn" type="button" disabled>إرسال طلب صداقة</button>
+        </div>
+        <div id="friendMsg" class="inline-status" aria-live="polite"></div>
+        <h3 class="section-title">طلبات الصداقة</h3><div id="friendRequests" class="list"></div>
+        <h3 class="section-title" style="margin-top:16px">أصدقائي</h3><div id="friendsList" class="list"></div>
+      </details>
+    </section>
+    <section class="card" id="profileCard">
+      <details>
+        <summary>الملف الشخصي والترتيب</summary>
+        <div style="height:14px"></div>
+        <div class="status" id="profileName">أهلاً بك!</div>
+        <div class="stats">
+          <div class="stat"><b id="statGames">—</b><span>المباريات</span></div>
+          <div class="stat"><b id="statWins">—</b><span>الانتصارات</span></div>
+          <div class="stat"><b id="statLosses">—</b><span>الهزائم</span></div>
+          <div class="stat"><b id="statWinRate">—</b><span>نسبة الفوز</span></div>
+        </div>
+        <p id="statsNote" class="small">الإحصائيات والترتيب يحتاجان تحققاً موثوقاً على الخادم.</p>
+        <h3 class="section-title" style="margin-top:16px">أفضل اللاعبين</h3>
+        <div id="leaderboard" class="list"><div class="small">سجّل الدخول لتحميل الترتيب.</div></div>
+      </details>
     </section>
     <footer class="foot">نسخة تجريبية — يلزم اتصال إنترنت على الهاتفين.</footer>
   </main>
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-app.js";
-  import { getAuth, signInAnonymously, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
-  import { getDatabase, ref, get, set, onValue, runTransaction, remove, push } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
+  import { getAuth, signInAnonymously, onAuthStateChanged, EmailAuthProvider, linkWithCredential, signInWithEmailAndPassword, GoogleAuthProvider, linkWithRedirect, signInWithRedirect, getRedirectResult, sendPasswordResetEmail, signOut, updateProfile as updateAuthProfile, createUserWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-auth.js";
+  import { getDatabase, ref, get, set, update, onValue, runTransaction, remove, push, onDisconnect } from "https://www.gstatic.com/firebasejs/10.12.5/firebase-database.js";
   import { firebaseConfig } from "./firebase-config.js";
 
   const $ = (id) => document.getElementById(id);
@@ -65,14 +156,111 @@
     {q:"كم نقطة يحصل عليها الفريق عند الفوز في الدوري؟",a:["نقطة","نقطتان","3 نقاط","4 نقاط"],c:2}
   ];
 
-  let app, auth, db, uid=null, currentCode=null, currentRoom=null, unsubscribe=null, hostActionsUnsubscribe=null, myName="لاعب", busy=false, actionQueue=Promise.resolve();
+  const ANSWER_SECONDS=15;
+  let app, auth, db, uid=null, currentUser=null, profileReady=false, currentCode=null, currentRoom=null, unsubscribe=null, hostActionsUnsubscribe=null, friendRequestsUnsubscribe=null, outgoingUnsubscribe=null, friendsUnsubscribe=null, myName="لاعب", busy=false, actionQueue=Promise.resolve(), timerInterval=null, actionBusy=false;
+  const presenceUnsubs=new Map();
+  let soundEnabled=localStorage.getItem("fb_sound")==="on", vibrateEnabled=localStorage.getItem("fb_vibrate")!=="off", lastEffectKey="";
   const processedActions = new Set();
   const msg=(t,kind="")=>{const el=$("setupMsg");el.textContent=t;el.className="status "+kind;};
   const gameMsg=(t,kind="")=>{const el=$("gameStatus");el.textContent=t;el.className="status "+kind;};
   const cleanName=(s)=>String(s||"").trim().slice(0,18)||"لاعب";
   const roomRef=(code)=>ref(db,`rooms/${code}`);
   const playerCount=(players)=>Object.keys(players||{}).length;
-  const randomCode=()=>Array.from({length:6},()=>"ABCDEFGHJKLMNPQRSTUVWXYZ23456789"[Math.floor(Math.random()*32)]).join("");
+  const codeAlphabet="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+  const randomToken=(length)=>{const bytes=crypto.getRandomValues(new Uint8Array(length));return Array.from(bytes,value=>codeAlphabet[value%codeAlphabet.length]).join("");};
+  const randomCode=()=>randomToken(6);
+  const randomFriendCode=()=>"FB-"+randomToken(8);
+  const profileRef=(id=uid)=>ref(db,`profiles/${id}`);
+  const accountMsg=(t,kind="")=>{const el=$("accountMsg");el.textContent=t;el.className="inline-status "+kind;};
+  const friendMsg=(t,kind="")=>{const el=$("friendMsg");el.textContent=t;el.className="inline-status "+kind;};
+  const presenceRef=(id=uid)=>ref(db,`presence/${id}`);
+  function feedback(kind="tap"){
+    if(vibrateEnabled&&navigator.vibrate)navigator.vibrate(kind==="win"?[50,40,90]:kind==="lose"?[120]:[24]);
+    if(soundEnabled){try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const ctx=new C(),osc=ctx.createOscillator(),gain=ctx.createGain();osc.type="sine";osc.frequency.value=kind==="win"?880:kind==="lose"?180:520;gain.gain.setValueAtTime(.035,ctx.currentTime);gain.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+.18);osc.connect(gain);gain.connect(ctx.destination);osc.start();osc.stop(ctx.currentTime+.18);osc.onended=()=>ctx.close();}catch(e){console.warn("تعذر تشغيل المؤثر الصوتي:",e);}}
+  }
+  function updateToggleButtons(){
+    $("soundBtn").textContent=soundEnabled?"🔊 الصوت: يعمل":"🔇 الصوت: مغلق";$("soundBtn").setAttribute("aria-pressed",String(soundEnabled));
+    $("vibrateBtn").textContent=vibrateEnabled?"📳 الاهتزاز: يعمل":"📳 الاهتزاز: مغلق";$("vibrateBtn").setAttribute("aria-pressed",String(vibrateEnabled));
+  }
+  function setAccountStatus(text,kind=""){const el=$("accountStatus");el.textContent=text;el.className="status "+kind;}
+  function setSocialAvailability(ready){
+    $("friendSearch").disabled=!ready;$("friendSearchBtn").disabled=!ready;
+    if(!ready){$("friendMsg").textContent="الأصدقاء والملف الإحصائي يحتاجان قواعد Realtime Database محدثة."; $("friendRequests").replaceChildren(safeText("div","القواعد الحالية لا تتيح هذه الميزة.","small"));$("friendsList").replaceChildren(safeText("div","القواعد الحالية لا تتيح هذه الميزة.","small"));$("leaderboard").replaceChildren(safeText("div","الترتيب غير متاح حتى تفعيل قواعد الملفات الشخصية.","small"));}
+  }
+  function safeText(tag,text,className=""){const el=document.createElement(tag);el.textContent=text;if(className)el.className=className;return el;}
+  function profileNameFor(user){return cleanName($("accountName").value||user?.displayName||myName);}
+  async function ensureProfile(user){
+    if(!user||!uid)return;
+    const snapshot=await get(profileRef(uid));let profile=snapshot.val()||{};
+    if(!profile.friendCode){
+      for(let attempt=0;attempt<12;attempt++){const code=randomFriendCode(),codeRef=ref(db,`friendCodes/${code}`),existing=await get(codeRef);if(existing.val()===uid){profile.friendCode=code;break;}if(existing.exists())continue;const result=await runTransaction(codeRef,value=>value===null?uid:undefined);if(result.committed){profile.friendCode=code;break;}}
+      if(!profile.friendCode)throw new Error("تعذر إنشاء رمز صداقة فريد. حاول لاحقاً.");
+    }
+    const displayName=cleanName(user.displayName||profile.displayName||$("playerName").value||"لاعب");
+    await update(profileRef(uid),{displayName,friendCode:profile.friendCode,photoURL:user.photoURL||profile.photoURL||""});
+    myName=displayName;$("accountName").value=displayName;$("playerName").value=displayName;
+    $("friendCodeView").textContent=`رمزك: ${profile.friendCode}`;
+    $("profileName").textContent=`${displayName} — ${profile.friendCode}`;
+    renderProfile({ ...profile,displayName,friendCode:profile.friendCode });
+    profileReady=true;setSocialAvailability(true);await startSocialListeners();
+  }
+  function renderProfile(profile){
+    const stats=profile.stats;
+    if(!stats){$("statGames").textContent="—";$("statWins").textContent="—";$("statLosses").textContent="—";$("statWinRate").textContent="—";return;}
+    const games=Number(stats.games)||0,wins=Number(stats.wins)||0,losses=Number(stats.losses)||0;
+    $("statGames").textContent=String(games);$("statWins").textContent=String(wins);$("statLosses").textContent=String(losses);$("statWinRate").textContent=`${games?Math.round(wins/games*100):0}%`;
+  }
+  async function ensurePresence(){
+    if(!uid||!profileReady)return;
+    const connectedRef=ref(db,".info/connected");
+    onValue(connectedRef,async snap=>{
+      if(!uid)return;
+      if(!snap.val()){if(currentCode)gameMsg("الاتصال غير متاح — ستتم إعادة الاتصال تلقائياً…","bad");return;}
+      try{await onDisconnect(presenceRef()).set({state:"offline",lastSeen:Date.now()});await set(presenceRef(),{state:"online",lastSeen:Date.now()});if(currentCode)gameMsg("تمت استعادة الاتصال.","good");}catch(e){console.warn("تعذر تحديث حالة الاتصال:",e);}
+    });
+  }
+  async function startSocialListeners(){
+    if(!uid||!profileReady)return;
+    for(const unsub of [friendRequestsUnsubscribe,outgoingUnsubscribe,friendsUnsubscribe])if(unsub)unsub();
+    friendRequestsUnsubscribe=onValue(ref(db,`friendRequests/${uid}`),snap=>renderFriendRequests(snap.val()||{}),e=>friendMsg("تعذر تحميل طلبات الصداقة: "+e.message,"bad"));
+    outgoingUnsubscribe=onValue(ref(db,`outgoingRequests/${uid}`),snap=>handleOutgoingRequests(snap.val()||{}),e=>friendMsg("تعذر تحديث الطلبات المرسلة: "+e.message,"bad"));
+    friendsUnsubscribe=onValue(ref(db,`friends/${uid}`),snap=>renderFriends(snap.val()||{}),e=>friendMsg("تعذر تحميل الأصدقاء: "+e.message,"bad"));
+    loadLeaderboard();
+  }
+  function renderFriendRequests(requests){
+    const list=$("friendRequests");list.replaceChildren();let count=0;
+    for(const [from,request] of Object.entries(requests)){if(request?.status!=="pending")continue;count++;const row=document.createElement("div");row.className="list-row";row.append(safeText("span",`${request.name||"لاعب"} (${request.code||"صديق"})`));const actions=document.createElement("div");actions.className="row-actions";const accept=document.createElement("button");accept.textContent="قبول";accept.onclick=()=>acceptFriend(from);const reject=document.createElement("button");reject.textContent="رفض";reject.className="secondary";reject.onclick=()=>rejectFriend(from);actions.append(accept,reject);row.append(actions);list.append(row);}
+    if(!count)list.append(safeText("div","لا توجد طلبات جديدة.","small"));
+  }
+  async function handleOutgoingRequests(requests){
+    for(const [to,request] of Object.entries(requests)){if(request?.status!=="accepted")continue;
+      try{const profile=(await get(ref(db,`profiles/${to}`))).val()||{};await set(ref(db,`friends/${uid}/${to}`),{name:cleanName(profile.displayName||"صديق"),friendCode:profile.friendCode||"",addedAt:Date.now()});await remove(ref(db,`outgoingRequests/${uid}/${to}`));}
+      catch(e){friendMsg("تم قبول الطلب لكن تعذر تحديث قائمة الأصدقاء: "+e.message,"bad");}
+    }
+  }
+  async function renderFriends(friends){
+    const list=$("friendsList");list.replaceChildren();const ids=Object.keys(friends);
+    for(const unsub of presenceUnsubs.values())unsub();presenceUnsubs.clear();
+    if(!ids.length){list.append(safeText("div","لم تضف أصدقاء بعد.","small"));return;}
+    for(const id of ids){const friend=friends[id]||{};const row=document.createElement("div");row.className="list-row";const detail=document.createElement("span");detail.textContent=`${friend.name||"صديق"} · ${friend.friendCode||""} `;const state=safeText("span","● غير متصل","offline");detail.append(state);row.append(detail);const actions=document.createElement("div");actions.className="row-actions";const invite=document.createElement("button");invite.textContent="دعوة";invite.onclick=()=>shareRoomInvite(friend.name);const removeBtn=document.createElement("button");removeBtn.textContent="حذف";removeBtn.className="secondary";removeBtn.onclick=async()=>{if(!confirm(`حذف ${friend.name||"هذا الصديق"} من قائمة الطرفين؟`))return;try{for(const path of [`friendRequests/${uid}/${id}`,`friendRequests/${id}/${uid}`])await remove(ref(db,path));for(const path of [`outgoingRequests/${uid}/${id}`,`outgoingRequests/${id}/${uid}`])await remove(ref(db,path));await remove(ref(db,`friends/${uid}/${id}`));await remove(ref(db,`friends/${id}/${uid}`));friendMsg("تم حذف الصديق من الطرفين.","good");}catch(e){friendMsg("تعذر حذف الصديق بالكامل: "+e.message,"bad");}};actions.append(invite,removeBtn);row.append(actions);list.append(row);
+      presenceUnsubs.set(id,onValue(presenceRef(id),snap=>{const online=snap.val()?.state==="online";state.textContent=online?"● متصل":"● غير متصل";state.className=online?"presence":"offline";},()=>{state.textContent="● غير متصل";}));
+    }
+  }
+  async function acceptFriend(from){
+    try{const reqRef=ref(db,`friendRequests/${uid}/${from}`),snap=await get(reqRef);if(!snap.exists()||snap.val().status!=="pending")throw new Error("لم يعد الطلب متاحاً.");await update(reqRef,{status:"accepted"});await update(ref(db,`outgoingRequests/${from}/${uid}`),{status:"accepted"});const profile=(await get(ref(db,`profiles/${from}`))).val()||{};await set(ref(db,`friends/${uid}/${from}`),{name:cleanName(profile.displayName||snap.val().name||"صديق"),friendCode:profile.friendCode||"",addedAt:Date.now()});feedback();friendMsg("تم قبول طلب الصداقة.","good");}
+    catch(e){friendMsg("تعذر قبول الطلب: "+e.message,"bad");}
+  }
+  async function rejectFriend(from){try{await remove(ref(db,`friendRequests/${uid}/${from}`));await remove(ref(db,`outgoingRequests/${from}/${uid}`));friendMsg("تم رفض الطلب.","good");}catch(e){friendMsg("تعذر رفض الطلب: "+e.message,"bad");}}
+  async function sendFriendRequest(){
+    if(!uid)return friendMsg("انتظر حتى يجهز الحساب.","bad");
+    const code=$("friendSearch").value.trim().toUpperCase();
+    if(!/^FB-[A-HJ-NP-Z2-9]{8}$/.test(code))return friendMsg("اكتب رمزاً صحيحاً مثل FB-7K29Q2XR.","bad");
+    try{const lookup=await get(ref(db,`friendCodes/${code}`));if(!lookup.exists())throw new Error("لم نعثر على حساب بهذا الرمز.");const to=lookup.val();if(to===uid)throw new Error("لا يمكنك إضافة نفسك.");if((await get(ref(db,`friends/${uid}/${to}`))).exists())throw new Error("هذا اللاعب موجود في قائمة أصدقائك.");if((await get(ref(db,`outgoingRequests/${uid}/${to}`))).exists())throw new Error("أرسلت طلباً إلى هذا اللاعب من قبل.");if((await get(ref(db,`friendRequests/${uid}/${to}`))).exists())throw new Error("لديك طلب وارد من هذا اللاعب؛ اقبله من القائمة.");const ownProfile=(await get(profileRef())).val()||{};if(!ownProfile.friendCode||!ownProfile.displayName)throw new Error("لم يكتمل تحميل ملفك الشخصي.");const request={fromUid:uid,name:ownProfile.displayName,code:ownProfile.friendCode,status:"pending",createdAt:Date.now()};await set(ref(db,`friendRequests/${to}/${uid}`),request);await set(ref(db,`outgoingRequests/${uid}/${to}`),{status:"pending",createdAt:request.createdAt});$("friendSearch").value="";feedback();friendMsg("تم إرسال طلب الصداقة.","good");}
+    catch(e){friendMsg("تعذر إرسال الطلب: "+e.message,"bad");}
+  }
+  async function loadLeaderboard(){
+    $("leaderboard").replaceChildren(safeText("div","الترتيب سيظهر بعد إضافة تحقق النتائج عبر Cloud Functions.","small"));
+  }
   function checkConfig(){
     if(!firebaseConfig.apiKey || !firebaseConfig.projectId || !firebaseConfig.databaseURL || firebaseConfig.databaseURL.includes("ADD_REALTIME")) throw new Error("أضف رابط Realtime Database في firebase-config.js أولاً.");
   }
@@ -84,34 +272,59 @@
       const p=entries[i]; const div=document.createElement("div"); div.className="player";
       const name=document.createElement("b"); name.textContent=p?p[1].name:"في انتظار لاعب…";
       const score=document.createElement("div"); score.className="score"; score.textContent=p?String(p[1].score||0):"—";
-      const role=document.createElement("span"); role.textContent=p&&p[0]===room.hostUid?"منشئ الغرفة":(p?"لاعب":"") ;
+      const role=document.createElement("span"); role.textContent=p&&p[0]===room.hostUid?"منشئ الغرفة":(p?"لاعب":"");
+      if(p&&room.round?.buzzedBy===p[0])div.classList.add("first");
       div.append(name,score,role); $("players").append(div);
     }
-    const idx=Number(room.questionIndex||0); const q=questions[idx%questions.length]; const round=room.round||{};
-    $("roundLabel").textContent=`السؤال ${idx+1}`; $("questionText").textContent=q.q;
-    const full=entries.length>=2; const buzzed=round.buzzedBy||null; const allowed=full&&round.state!=="resolved"&&!buzzed&&round.blockedUid!==uid;
+    const idx=Number(room.questionIndex||0); const q=questions[Math.min(idx,questions.length-1)]; const round=room.round||{};
+    const full=entries.length>=2; const buzzed=round.buzzedBy||null;const finished=room.status==="finished";
+    $("roundLabel").textContent=`السؤال ${Math.min(idx+1,questions.length)} من ${questions.length}`; $("questionText").textContent=finished?"انتهت المباراة!":"";
+    if(!finished)$("questionText").textContent=q.q;
+    const allowed=full&&!finished&&round.state!=="resolved"&&!buzzed&&round.blockedUid!==uid&&!actionBusy;
     $("buzzBtn").disabled=!allowed;
-    $("buzzBtn").textContent=allowed?"⚡ اضغط أولاً (BUZZ)":(buzzed?`اللاعب ${players[buzzed]?.name||"المنافس"} يجاوب…`:(!full?"في انتظار اللاعب الثاني…":"انتظر دورك"));
-    const opts=$("options"); opts.innerHTML=""; opts.classList.toggle("hidden",!(buzzed===uid&&round.state!=="resolved"));
-    if(buzzed===uid&&round.state!=="resolved") q.a.forEach((answer,n)=>{const b=document.createElement("button");b.className="option";b.textContent=answer;b.onclick=()=>submitAnswer(n);opts.append(b);});
+    $("buzzBtn").textContent=allowed?"⚡ اضغط للإجابة":(buzzed?`${players[buzzed]?.name||"المنافس"} يجيب الآن`:(!full?"في انتظار اللاعب الثاني…":finished?"انتهت المباراة":"انتظر دورك"));
+    const opts=$("options"); opts.replaceChildren(); opts.classList.toggle("hidden",!(buzzed===uid&&round.state!=="resolved"&&!finished));
+    if(buzzed===uid&&round.state!=="resolved"&&!finished)q.a.forEach((answer,n)=>{const b=document.createElement("button");b.className="option";b.textContent=answer;b.onclick=()=>submitAnswer(n);opts.append(b);});
     $("answerNote").textContent="";
-    if(round.lastResult===false) $("answerNote").textContent=`إجابة خاطئة من ${players[round.lastAnswerBy]?.name||"لاعب"}، الدور الآن للمنافس.`;
+    if(round.lastResult===false&&round.state!=="resolved") $("answerNote").textContent=`إجابة خاطئة من ${players[round.lastAnswerBy]?.name||"لاعب"}، الدور الآن للمنافس.`;
     if(round.state==="resolved"){
-      $("answerNote").textContent=round.lastResult===true?`إجابة صحيحة! الفائز: ${players[round.answeredBy]?.name||"لاعب"}`:`انتهت المحاولتان. الجواب الصحيح: ${q.a[q.c]}`;
+      const note=round.lastResult===true?`إجابة صحيحة! ${players[round.answeredBy]?.name||"لاعب"} يفوز بهذه الجولة.`:`${round.timedOut?"انتهى الوقت.":"انتهت المحاولتان."} الجواب الصحيح: ${q.a[q.c]}`;
+      $("answerNote").textContent=note;
+      if(round.lastResult===true)$("answerNote").classList.add("winner");else $("answerNote").classList.remove("winner");
+      const effectKey=`${currentCode}-${round.matchStartedAt||room.createdAt||""}-${idx}-${round.answeredBy||round.timedOut||round.attempts||"done"}`;
+      if(effectKey!==lastEffectKey){lastEffectKey=effectKey;feedback(round.lastResult===true?(round.answeredBy===uid?"win":"lose"):"tap");}
     }
-    $("nextBtn").classList.toggle("hidden",!(round.state==="resolved"&&room.hostUid===uid));
-    if(!full) gameMsg("ابعث الرمز لصاحبك وانتظر دخوله.");
-    else if(buzzed) gameMsg(`${players[buzzed]?.name||"لاعب"} ضغط BUZZ. عنده حق الإجابة الآن.`);
-    else if(round.state==="resolved") gameMsg("انتهى السؤال. منشئ الغرفة يقدر يمر للسؤال التالي.");
-    else gameMsg(round.blockedUid?"المنافس عنده فرصة الضغط الآن.":"السؤال مفتوح — أسرع واحد يضغط يجاوب!");
+    $("answerNote").classList.toggle("winner",round.lastResult===true);
+    $("nextBtn").classList.toggle("hidden",!(round.state==="resolved"&&room.hostUid===uid&&idx<questions.length-1&&!finished));
+    $("rematchBtn").classList.toggle("hidden",!(finished&&room.hostUid===uid));
+    $("timerTrack").classList.toggle("hidden",!buzzed||round.state==="resolved");
+    $("answerTimerLabel").textContent=buzzed&&round.state!=="resolved"?`متبقي ${Math.max(0,Math.ceil(((Number(round.answerDeadline)||Date.now())-Date.now())/1000))} ثانية — ${players[buzzed]?.name||"اللاعب"} يجيب`:"";
+    if(!full) gameMsg("أرسل رمز الغرفة لصديقك وانتظر انضمامه.");
+    else if(finished){const scoreList=entries.map(([,p])=>p.score||0);const winner=scoreList[0]===scoreList[1]?"تعادل!":`${players[entries[scoreList[0]>scoreList[1]?0:1][0]]?.name||"الفائز"} فاز بالمباراة!`;gameMsg(`${winner} النتيجة ${scoreList[0]} - ${scoreList[1]}`,"good");}
+    else if(buzzed) gameMsg(`${players[buzzed]?.name||"لاعب"} ضغط أولاً — له وحده حق الإجابة.`);
+    else if(round.state==="resolved") gameMsg("انتهى السؤال. انتظر بدء السؤال التالي.");
+    else gameMsg(round.blockedUid?"المنافس لديه فرصة الضغط الآن.":"السؤال مفتوح — أول من يضغط يجيب!");
+    updateAnswerTimer(round,room);
+  }
+  function updateAnswerTimer(round,room){
+    if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+    const bar=$("timerBar");if(!round.buzzedBy||round.state==="resolved"){bar.style.transform="scaleX(1)";bar.classList.remove("urgent");return;}
+    const started=Number(round.buzzedAt)||Date.now(),deadline=Number(round.answerDeadline)||started+ANSWER_SECONDS*1000;
+    const tick=()=>{const left=Math.max(0,deadline-Date.now()),fraction=Math.max(0,left/(ANSWER_SECONDS*1000));bar.style.transform=`scaleX(${fraction})`;bar.classList.toggle("urgent",left<5000);$("answerTimerLabel").textContent=`متبقي ${Math.ceil(left/1000)} ثانية — ${currentRoom?.players?.[round.buzzedBy]?.name||"اللاعب"} يجيب`;if(left<=0){clearInterval(timerInterval);timerInterval=null;if(uid===room.hostUid)expireAnswer(round,room).catch(e=>gameMsg("تعذر إنهاء الوقت: "+e.message,"bad"));}};
+    tick();timerInterval=setInterval(tick,250);
+  }
+  async function expireAnswer(round,room){
+    if(!currentCode||room.hostUid!==uid||!round.answerDeadline||Date.now()<Number(round.answerDeadline))return;
+    const rr=ref(db,`rooms/${currentCode}/round`);
+    await runTransaction(rr,current=>{if(!current||current.state==="resolved"||!current.buzzedBy||Number(current.answerDeadline)!==Number(round.answerDeadline))return;return{...current,state:"resolved",buzzedBy:null,timedOut:true,lastResult:false,answeredBy:null};});
   }
   async function enterRoom(code){
     if(!uid) throw new Error("مازال تسجيل الدخول ما كملش.");
     currentCode=code; localStorage.setItem("fb_room",code); $("roomCode").textContent=code;
-    $("setup").classList.add("hidden"); $("game").classList.remove("hidden");
+    $("setup").classList.add("hidden");$("accountCard").classList.add("hidden");$("friendCard").classList.add("hidden");$("profileCard").classList.add("hidden"); $("game").classList.remove("hidden");
     if(unsubscribe) unsubscribe();
     unsubscribe=onValue(roomRef(code),(snap)=>{
-      if(!snap.exists()){gameMsg("الغرفة لم تعد موجودة.","bad");return;}
+      if(!snap.exists()){currentRoom=null;gameMsg("انتهت الغرفة أو غادر منشئها. اضغط الخروج للعودة.");return;}
       const room=snap.val(); render(room);
       if(room.hostUid===uid) startHostActionListener();
       else if(hostActionsUnsubscribe){hostActionsUnsubscribe();hostActionsUnsubscribe=null;}
@@ -144,28 +357,33 @@
       const roundRef=ref(db,`rooms/${currentCode}/round`);
       if(action.type==="buzz"){
         if(Object.keys(room.players||{}).length<2 || round.state==="resolved" || round.buzzedBy || round.blockedUid===actor) return;
-        await set(roundRef,{...round,buzzedBy:actor});
+        const now=Date.now();await runTransaction(roundRef,current=>{if(!current||current.state==="resolved"||current.buzzedBy||current.blockedUid===actor)return;return{...current,buzzedBy:actor,buzzedAt:now,answerDeadline:now+ANSWER_SECONDS*1000};});
       }else if(action.type==="answer"){
-        if(round.state==="resolved" || round.buzzedBy!==actor || !Number.isInteger(action.choice) || action.choice<0 || action.choice>3) return;
+        if(round.state==="resolved" || round.buzzedBy!==actor || Date.now()>Number(round.answerDeadline) || !Number.isInteger(action.choice) || action.choice<0 || action.choice>3) return;
         const q=questions[Number(room.questionIndex||0)%questions.length];
-        const correct=action.choice===q.c; const attempts=(Number(round.attempts)||0)+1;
-        const next={...round,attempts,lastAnswerBy:actor,lastResult:correct,buzzedBy:null};
-        if(correct){next.state="resolved";next.answeredBy=actor;}
-        else{next.blockedUid=actor;if(attempts>=2) next.state="resolved";}
-        await set(roundRef,next);
-        if(correct){
+        const correct=action.choice===q.c;
+        const result=await runTransaction(roundRef,current=>{
+          if(!current||current.state==="resolved"||current.buzzedBy!==actor||Date.now()>Number(current.answerDeadline))return;
+          const attempts=(Number(current.attempts)||0)+1,next={...current,attempts,lastAnswerBy:actor,lastResult:correct,buzzedBy:null,buzzedAt:null,answerDeadline:null};
+          if(correct){next.state="resolved";next.answeredBy=actor;next.timedOut=false;}
+          else{next.blockedUid=actor;if(attempts>=2)next.state="resolved";}
+          return next;
+        });
+        if(result.committed&&correct){
           const playerRef=ref(db,`rooms/${currentCode}/players/${actor}`);
           await runTransaction(playerRef,p=>{if(!p)return p;p.score=(Number(p.score)||0)+1;return p;});
         }
       }
     }finally{
-      try{await remove(actionRef);}catch(e){/* The action may already have been removed. */}
+      try{await remove(actionRef);}catch(e){console.warn("تعذر تنظيف طلب اللعبة:",e);}
     }
   }
   async function sendPlayerAction(action){
-    if(!currentCode || !uid || !currentRoom) return;
+    if(!currentCode || !uid || !currentRoom || actionBusy) return;
+    actionBusy=true;$("buzzBtn").disabled=true;
     const actionsRef=ref(db,`rooms/${currentCode}/actions/${uid}`);
-    await set(push(actionsRef),{...action,questionIndex:Number(currentRoom.questionIndex||0)});
+    try{await set(push(actionsRef),{...action,questionIndex:Number(currentRoom.questionIndex||0)});}
+    finally{actionBusy=false;if(currentRoom)render(currentRoom);}
   }
   async function createRoom(){
     if(busy)return; busy=true; $("createBtn").disabled=true;
@@ -175,10 +393,10 @@
       if(exists)throw new Error("تعذر إنشاء رمز جديد. أعد المحاولة.");
       await set(ref(db,`rooms/${code}/hostUid`),uid);
       await set(ref(db,`rooms/${code}/createdAt`),Date.now());
-      await set(ref(db,`rooms/${code}/players/${uid}`),{name:myName,score:0});
+      await set(ref(db,`rooms/${code}/players/${uid}`),{name:myName,score:0,createdAt:Date.now()});
       await set(ref(db,`rooms/${code}/status`),"playing");
       await set(ref(db,`rooms/${code}/questionIndex`),0);
-      await set(ref(db,`rooms/${code}/round`),{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null});
+      await set(ref(db,`rooms/${code}/round`),{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null,matchStartedAt:Date.now()});
       await enterRoom(code);
     }catch(e){msg(e.message||"حدث خطأ أثناء إنشاء الغرفة.","bad");}
     finally{busy=false;$("createBtn").disabled=false;}
@@ -188,6 +406,8 @@
     try{
       myName=cleanName($("playerName").value);const code=$("roomInput").value.trim().toUpperCase();
       if(!/^[A-Z2-9]{6}$/.test(code))throw new Error("اكتب رمزاً صحيحاً من 6 أحرف وأرقام.");
+      const createdAtSnap=await get(ref(db,`rooms/${code}/createdAt`));if(!createdAtSnap.exists())throw new Error("الغرفة غير موجودة. تحقق من الرمز.");
+      if(Date.now()-Number(createdAtSnap.val())>24*60*60*1000)throw new Error("انتهت صلاحية الغرفة. اطلب من صديقك إنشاء غرفة جديدة.");
       const s=await get(ref(db,`rooms/${code}/players`));if(!s.exists())throw new Error("الغرفة غير موجودة. تحقق من الرمز.");
       const players=s.val()||{};
       if(!players[uid]&&playerCount(players)>=2)throw new Error("الغرفة ممتلئة، فيها لاعبان بالفعل.");
@@ -198,29 +418,102 @@
   }
   async function buzz(){
     if(!currentCode||!currentRoom)return;
-    try{await sendPlayerAction({type:"buzz"});gameMsg("تم إرسال طلب BUZZ…");}
-    catch(e){gameMsg("تعذر إرسال طلب BUZZ: "+e.message,"bad");}
+    try{feedback();await sendPlayerAction({type:"buzz"});gameMsg("تم إرسال طلب الضغط…");}
+    catch(e){gameMsg("تعذر إرسال طلب الإجابة: "+e.message,"bad");}
   }
   async function submitAnswer(choice){
     if(!currentCode||!currentRoom)return;
-    try{await sendPlayerAction({type:"answer",choice});gameMsg("تم إرسال إجابتك…");}
+    try{feedback();await sendPlayerAction({type:"answer",choice});gameMsg("تم إرسال إجابتك…");}
     catch(e){gameMsg("تعذر إرسال الإجابة: "+e.message,"bad");}
   }
   async function nextQuestion(){
     if(!currentRoom||currentRoom.hostUid!==uid||currentRoom.round?.state!=="resolved")return;
-    await set(ref(db,`rooms/${currentCode}/round`),{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null});
-    await set(ref(db,`rooms/${currentCode}/questionIndex`),(Number(currentRoom.questionIndex||0)+1)%questions.length);
+    try{
+      if(Number(currentRoom.questionIndex||0)>=questions.length-1){await set(ref(db,`rooms/${currentCode}/status`),"finished");return;}
+      await update(roomRef(currentCode),{round:{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null,matchStartedAt:currentRoom.round?.matchStartedAt||currentRoom.createdAt||Date.now()},questionIndex:Number(currentRoom.questionIndex||0)+1});
+    }catch(e){gameMsg("تعذر الانتقال للسؤال التالي: "+e.message,"bad");}
   }
-  async function leave(){try{if(currentCode&&uid)await remove(ref(db,`rooms/${currentCode}/players/${uid}`));}catch(e){gameMsg("لم يتم حذف اللاعب من الغرفة: "+e.message,"bad");}if(hostActionsUnsubscribe)hostActionsUnsubscribe();hostActionsUnsubscribe=null;if(unsubscribe)unsubscribe();unsubscribe=null;currentCode=null;currentRoom=null;processedActions.clear();localStorage.removeItem("fb_room");$("game").classList.add("hidden");$("setup").classList.remove("hidden");msg("خرجت من الغرفة. تقدر تنشئ غرفة جديدة أو تدخل رمزاً آخر.","good");}
-  $("createBtn").onclick=createRoom;$("joinBtn").onclick=joinRoom;$("buzzBtn").onclick=buzz;$("nextBtn").onclick=nextQuestion;$("leaveBtn").onclick=leave;
+  async function rematch(){
+    if(!currentRoom||currentRoom.hostUid!==uid||currentRoom.status!=="finished")return;
+    try{await update(roomRef(currentCode),{questionIndex:0,round:{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null,matchStartedAt:Date.now()},status:"playing"});gameMsg("بدأت مباراة جديدة في الغرفة نفسها. النتيجة مستمرة ضمن الغرفة.","good");}
+    catch(e){gameMsg("تعذرت إعادة المباراة: "+e.message,"bad");}
+  }
+  async function leave(){
+    try{if(currentCode&&uid&&currentRoom){if(currentRoom.hostUid===uid)await remove(roomRef(currentCode));else await remove(ref(db,`rooms/${currentCode}/players/${uid}`));}}
+    catch(e){gameMsg("لم يتم حذف اللاعب من الغرفة: "+e.message,"bad");}
+    if(timerInterval)clearInterval(timerInterval);timerInterval=null;
+    for(const unsub of [hostActionsUnsubscribe,unsubscribe])if(unsub)unsub();
+    hostActionsUnsubscribe=null;unsubscribe=null;currentCode=null;currentRoom=null;processedActions.clear();$("game").classList.add("hidden");$("setup").classList.remove("hidden");$("accountCard").classList.remove("hidden");$("friendCard").classList.remove("hidden");$("profileCard").classList.remove("hidden");msg("خرجت من الغرفة. يمكنك إنشاء غرفة جديدة أو إدخال رمز آخر.","good");
+  }
+  async function shareRoomInvite(friendName="صديق"){
+    if(!currentCode)return friendMsg("أنشئ غرفة أولاً، ثم ادعُ صديقك.","bad");
+    const url=new URL(location.href);url.searchParams.set("room",currentCode);
+    const text=`${friendName}، انضم إلى مباراة Football Buzz! رمز الغرفة: ${currentCode}`;
+    try{if(navigator.share)await navigator.share({title:"دعوة إلى Football Buzz",text,url:url.toString()});else{await navigator.clipboard.writeText(`${text}\n${url}`);gameMsg("تم نسخ دعوة المباراة لإرسالها لصديقك.","good");}}
+    catch(e){if(e.name!=="AbortError")gameMsg(`رمز الغرفة: ${currentCode}`,"bad");}
+  }
+  async function saveName(){
+    if(!currentUser||!uid)return accountMsg("الحساب غير جاهز بعد.","bad");
+    try{const displayName=profileNameFor(currentUser);await updateAuthProfile(currentUser,{displayName});if(profileReady)await update(profileRef(),{displayName});myName=displayName;$("playerName").value=displayName;$("profileName").textContent=`${displayName} — ${$("friendCodeView").textContent.replace("رمزك: ","")}`;accountMsg("تم تحديث اسمك. لن يظهر بريدك الإلكتروني للآخرين.","good");}
+    catch(e){accountMsg("تعذر حفظ الاسم: "+e.message,"bad");}
+  }
+  async function linkEmail(){
+    const email=$("accountEmail").value.trim(),password=$("accountPassword").value;
+    if(!email||!password)return accountMsg("أدخل البريد الإلكتروني وكلمة المرور.","bad");
+    try{if(auth.currentUser?.isAnonymous){const credential=EmailAuthProvider.credential(email,password);await linkWithCredential(auth.currentUser,credential);}else await createUserWithEmailAndPassword(auth,email,password);accountMsg("تم ربط الحساب بالبريد مع الاحتفاظ بمعرّف اللاعب.","good");$("accountPassword").value="";}
+    catch(e){accountMsg(`تعذر حفظ الحساب: ${e.code==="auth/credential-already-in-use"?"هذا البريد مرتبط بحساب آخر. سجّل الدخول إليه منفصلاً؛ لم يتم نقل بيانات الضيف.":e.message}`,"bad");}
+  }
+  async function emailLogin(){
+    const email=$("accountEmail").value.trim(),password=$("accountPassword").value;if(!email||!password)return accountMsg("أدخل البريد وكلمة المرور.","bad");
+    try{await signInWithEmailAndPassword(auth,email,password);accountMsg("تم تسجيل الدخول.","good");$("accountPassword").value="";}
+    catch(e){accountMsg("تعذر تسجيل الدخول: "+e.message,"bad");}
+  }
+  async function googleLogin(){
+    try{const provider=new GoogleAuthProvider();if(auth.currentUser?.isAnonymous)await linkWithRedirect(auth.currentUser,provider);else await signInWithRedirect(auth,provider);}
+    catch(e){accountMsg("تعذر بدء تسجيل الدخول عبر Google: "+e.message,"bad");}
+  }
+  async function resetPassword(){
+    const email=$("accountEmail").value.trim();if(!email)return accountMsg("أدخل بريدك الإلكتروني أولاً.","bad");
+    try{await sendPasswordResetEmail(auth,email);accountMsg("إذا كان البريد مسجلاً، ستصلك رسالة لاستعادة كلمة المرور.","good");}
+    catch(e){accountMsg("تعذر إرسال رسالة الاستعادة: "+e.message,"bad");}
+  }
+  async function logout(){
+    try{await signOut(auth);await signInAnonymously(auth);accountMsg("تم تسجيل الخروج. يمكنك اللعب كضيف أو تسجيل الدخول مجدداً.","good");}
+    catch(e){accountMsg("تعذر تسجيل الخروج: "+e.message,"bad");}
+  }
+  $("createBtn").onclick=createRoom;$("joinBtn").onclick=joinRoom;$("buzzBtn").onclick=buzz;$("nextBtn").onclick=nextQuestion;$("rematchBtn").onclick=rematch;$("leaveBtn").onclick=leave;$("friendSearchBtn").onclick=sendFriendRequest;
+  $("saveNameBtn").onclick=saveName;$("linkEmailBtn").onclick=linkEmail;$("emailLoginBtn").onclick=emailLogin;$("googleBtn").onclick=googleLogin;$("resetPasswordBtn").onclick=resetPassword;$("signOutBtn").onclick=logout;
+  $("soundBtn").onclick=()=>{soundEnabled=!soundEnabled;localStorage.setItem("fb_sound",soundEnabled?"on":"off");updateToggleButtons();feedback();};
+  $("vibrateBtn").onclick=()=>{vibrateEnabled=!vibrateEnabled;localStorage.setItem("fb_vibrate",vibrateEnabled?"on":"off");updateToggleButtons();feedback();};
+  updateToggleButtons();
   $("copyBtn").onclick=async()=>{try{await navigator.clipboard.writeText(currentCode);gameMsg("تم نسخ رمز الغرفة.","good");}catch{gameMsg("انسخ الرمز يدوياً: "+currentCode);}};
+  $("inviteBtn").onclick=()=>shareRoomInvite();
   $("roomInput").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z2-9]/g,"").slice(0,6));
+  const inviteCode=new URL(location.href).searchParams.get("room")?.toUpperCase();
+  if(inviteCode&&/^[A-Z2-9]{6}$/.test(inviteCode))$("roomInput").value=inviteCode;
+  $("friendSearch").addEventListener("input",e=>e.target.value=e.target.value.toUpperCase().replace(/[^A-Z2-9-]/g,"").slice(0,11));
+  window.addEventListener("offline",()=>{if(currentCode)gameMsg("انقطع الإنترنت — نحاول إعادة الاتصال تلقائياً…","bad");else msg("لا يوجد اتصال بالإنترنت.","bad");});
+  window.addEventListener("online",()=>{if(currentCode)gameMsg("عاد الاتصال — جارٍ مزامنة المباراة…","good");else msg("عاد اتصال الإنترنت.","good");});
   try{
     checkConfig();app=initializeApp(firebaseConfig);auth=getAuth(app);db=getDatabase(app);
-    signInAnonymously(auth).catch(e=>msg("فشل تسجيل الدخول: "+e.message,"bad"));
-    onAuthStateChanged(auth,async(user)=>{if(!user)return;uid=user.uid;msg("اتصال Firebase جاهز. أنشئ غرفة أو أدخل الرمز.","good");const saved=localStorage.getItem("fb_room");if(saved){try{const s=await get(roomRef(saved));if(s.exists()&&s.val().players?.[uid])await enterRoom(saved);else localStorage.removeItem("fb_room");}catch{localStorage.removeItem("fb_room");}}});
+    onValue(ref(db,".info/connected"),snap=>{if(!snap.val()){if(currentCode)gameMsg("الاتصال غير متاح — ستتم إعادة الاتصال تلقائياً…","bad");}else if(currentCode)gameMsg("عاد الاتصال — جارٍ مزامنة المباراة…","good");});
+    getRedirectResult(auth).catch(e=>accountMsg("تعذر إكمال تسجيل الدخول: "+e.message,"bad"));
+    onAuthStateChanged(auth,async user=>{
+      if(!user)return;
+      if(uid&&uid!==user.uid&&currentCode)await leave();
+      currentUser=user;uid=user.uid;
+      setAccountStatus(user.isAnonymous?"تلعب كضيف — اربط بريدك أو Google لحفظ الحساب.":"تم تسجيل الدخول بحساب دائم.","good");
+      msg("اتصال Firebase جاهز. أنشئ غرفة أو أدخل الرمز.","good");
+      profileReady=false;
+      try{await ensureProfile(user);ensurePresence();}
+      catch(e){profileReady=false;setSocialAvailability(false);$("friendCodeView").textContent="الملف الاجتماعي يحتاج إعداد قواعد Realtime Database.";setAccountStatus("الحساب يعمل، لكن قواعد Firebase الحالية لا تسمح بتخزين الملفات والأصدقاء: "+e.message,"bad");}
+      const saved=localStorage.getItem("fb_room");
+      if(saved&&!currentCode){try{const s=await get(ref(db,`rooms/${saved}/players/${uid}`));if(s.exists())await enterRoom(saved);else localStorage.removeItem("fb_room");}
+        catch(e){console.warn("تعذرت استعادة الغرفة المحفوظة:",e);gameMsg("تعذر استعادة الغرفة. تحقق من الاتصال أو أعد الانضمام بالرمز.","bad");}}
+    });
+    if(!auth.currentUser)signInAnonymously(auth).catch(e=>msg("فشل تسجيل الدخول كضيف: "+e.message,"bad"));
   }catch(e){msg(e.message||"تحقق من إعدادات Firebase.","bad");}
-  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(()=>{}));
+  if("serviceWorker" in navigator)window.addEventListener("load",()=>navigator.serviceWorker.register("./sw.js").catch(e=>console.warn("تعذر تشغيل وضع PWA:",e)));
 </script>
 </body>
 </html>
