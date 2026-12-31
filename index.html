@@ -328,6 +328,16 @@
     currentCode=code; localStorage.setItem("fb_room",code); $("roomCode").textContent=code;
     $("setup").classList.add("hidden");$("accountCard").classList.add("hidden");$("friendCard").classList.add("hidden");$("profileCard").classList.add("hidden"); $("game").classList.remove("hidden");
     if(unsubscribe) unsubscribe();
+    const roomOnDisconnectRef=ref(db,`rooms/${code}`);
+    const playerOnDisconnectRef=ref(db,`rooms/${code}/players/${uid}`);
+    try{
+      const hostSnap=await get(ref(db,`rooms/${code}/hostUid`));
+      if(hostSnap.val()===uid){
+        await onDisconnect(roomOnDisconnectRef).remove();
+      }else{
+        await onDisconnect(playerOnDisconnectRef).remove();
+      }
+    }catch(e){console.warn("تعذر تسجيل تنظيف الغرفة عند الانقطاع:",e);}
     unsubscribe=onValue(roomRef(code),(snap)=>{
       if(!snap.exists()){currentRoom=null;gameMsg("انتهت الغرفة أو غادر منشئها. اضغط الخروج للعودة.");return;}
       const room=snap.val(); render(room);
@@ -434,11 +444,28 @@
   }
   async function rematch(){
     if(!currentRoom||currentRoom.hostUid!==uid||currentRoom.status!=="finished")return;
-    try{await update(roomRef(currentCode),{questionIndex:0,round:{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null,matchStartedAt:Date.now()},status:"playing"});gameMsg("بدأت مباراة جديدة في الغرفة نفسها. النتيجة مستمرة ضمن الغرفة.","good");}
+    try{
+      await update(roomRef(currentCode),{
+        questionIndex:0,
+        round:{buzzedBy:null,blockedUid:null,state:"open",attempts:0,lastResult:null,matchStartedAt:Date.now()},
+        status:"playing"
+      });
+      gameMsg("بدأت مباراة جديدة في الغرفة نفسها. النتيجة مستمرة ضمن الغرفة.","good");
+    }
     catch(e){gameMsg("تعذرت إعادة المباراة: "+e.message,"bad");}
   }
   async function leave(){
-    try{if(currentCode&&uid&&currentRoom){if(currentRoom.hostUid===uid)await remove(roomRef(currentCode));else await remove(ref(db,`rooms/${currentCode}/players/${uid}`));}}
+    try{
+      if(currentCode&&uid&&currentRoom){
+        if(currentRoom.hostUid===uid){
+          await onDisconnect(ref(db,`rooms/${currentCode}`)).cancel();
+          await remove(roomRef(currentCode));
+        }else{
+          await onDisconnect(ref(db,`rooms/${currentCode}/players/${uid}`)).cancel();
+          await remove(ref(db,`rooms/${currentCode}/players/${uid}`));
+        }
+      }
+    }
     catch(e){gameMsg("لم يتم حذف اللاعب من الغرفة: "+e.message,"bad");}
     if(timerInterval)clearInterval(timerInterval);timerInterval=null;
     for(const unsub of [hostActionsUnsubscribe,unsubscribe])if(unsub)unsub();
