@@ -17,6 +17,10 @@ test("database rules are valid JSON and block client-written stats", async () =>
   assert.match(room?.players?.$uid?.[".validate"], /numChildren\(\)/);
   assert.match(room?.actions?.$uid?.$actionId?.[".validate"], /numChildren\(\) == 2/);
   assert.match(room?.actions?.$uid?.$actionId?.[".validate"], /numChildren\(\) == 3/);
+  assert.match(rules.rules?.friendRequests?.$toUid?.$fromUid?.[".validate"], /numChildren\(\) == 5/);
+  assert.match(rules.rules?.outgoingRequests?.$fromUid?.$toUid?.[".validate"], /numChildren\(\) == 2/);
+  assert.match(rules.rules?.friends?.$uid?.$friendUid?.[".validate"], /numChildren\(\) == 3/);
+  assert.match(rules.rules?.presence?.$uid?.[".validate"], /numChildren\(\) == 2/);
 });
 
 test("the app shell uses Arabic RTL and the new answer label", async () => {
